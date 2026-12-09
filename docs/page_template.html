@@ -117,6 +117,14 @@ footer{font-size:14px;color:var(--muted)}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0;padding-left:0}
 .mt{grid-template-columns:minmax(0,1fr) 4.6em;gap:6px 12px}.mt .lab{grid-column:1/-1}
 .row,.scale{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 5.6em;gap:8px}.rows.w .row,.scale.w{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 8.6em}.row .nm{font-size:13px}.row .vl{font-size:12.5px}
+.wideonly{display:none}
+.rows.w .row,.scale.w{grid-template-columns:minmax(0,7em) minmax(0,1fr);row-gap:0}.rows.w .row .vl{grid-column:2;text-align:left;font-size:12px;color:var(--muted)}.scale.w>span:last-child{display:none}
+nav.bar{padding:6px 12px;gap:8px}nav .scroll a{font-size:13px;padding:8px 7px}
+nav .scroll{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent);padding-right:24px}
+.lang button{min-width:40px;min-height:34px}
+.band{padding-left:14px;padding-right:14px}
+.blk{padding:16px 14px;border-radius:14px;margin-top:16px}
+.blk .two>.panel,.blk .two>div>.panel{padding:12px 10px}
 .split{flex-direction:column}.split div{flex:none!important;width:auto!important;min-width:0!important;min-height:0;padding:10px 12px}.split b{font-size:16px}}
 </style>
 </head>
@@ -147,7 +155,7 @@ footer{font-size:14px;color:var(--muted)}
   </div>
   <h3 data-t="d_h3"></h3>
   <div class="split" id="split"></div>
-  <p class="cap" data-t="d_cap"></p>
+  <p class="cap"><span class="wideonly" data-t="d_cap1"></span> <span data-t="d_cap2"></span></p>
   <p data-t="d_p4"></p>
   <p class="note" data-t="d_priv"></p>
 </div></section>
@@ -273,7 +281,8 @@ d_p1:['Any Spotify user can request their extended streaming history from the pr
 d_p2:['A skip is a play that ended because the listener pressed next. By that definition 25.0% of all plays were skips. Every feature had to be known when the track starts, so the playing time, the end reason and Spotify’s own skipped flag were never used as predictors.','Ett överhopp är en spelning som slutade för att lyssnaren tryckte på nästa. Med den definitionen var 25,0 % av alla spelningar överhopp. Varje förklaringsvariabel måste vara känd när låten startar, så speltiden, orsaken till att låten slutade och Spotifys egen skipped-flagga användes aldrig som prediktorer.'],
 d_p3:['Eleven features describe the moment a track starts. Plays are grouped into sessions that end after more than 60 seconds of silence, following Brost et al. (2019), which gives 4,947 sessions with a median of 13 plays.','Elva förklaringsvariabler beskriver ögonblicket när en låt startar. Spelningarna delas in i sessioner som bryts efter mer än 60 sekunders tystnad, enligt Brost m.fl. (2019), vilket ger 4 947 sessioner med en median på 13 spelningar.'],
 d_h3:['Train on the past, test on the future','Träna på det förflutna, testa på framtiden'],
-d_cap:['On wide screens, width is proportional to the number of plays. The second listener’s history was kept aside for an external test only.','På breda skärmar är bredden proportionell mot antalet spelningar. Den andra lyssnarens historik hölls helt utanför och användes bara för ett externt test.'],
+d_cap1:['Width is proportional to the number of plays.','Bredden är proportionell mot antalet spelningar.'],
+d_cap2:['The second listener’s history was kept aside for an external test only.','Den andra lyssnarens historik hölls helt utanför och användes bara för ett externt test.'],
 d_p4:['We split by time rather than at random, so a model never learns from plays that come after the ones it predicts. The choice mattered, because skipping became rarer over the years, from 28–34% a year in 2018–2021 to 14–17% from 2023 onward. The models were tested on a calmer listener than the one they learned from.','Vi delade upp data efter tid och inte slumpmässigt, så att en modell aldrig lär sig av spelningar som kommer efter dem den ska förutsäga. Valet spelade roll, eftersom överhoppen blev ovanligare med åren, från 28–34 % per år 2018–2021 till 14–17 % från 2023 och framåt. Modellerna testades alltså på en lugnare lyssnare än den de lärde sig av.'],
 d_priv:['No raw listening data is published. The repository holds the code and aggregated results only, and every chart on this page is drawn from those summaries. To run the pipeline, request your own export from Spotify.','Inga rådata om lyssnande publiceras. Repot innehåller bara kod och aggregerade resultat, och varje diagram på sidan bygger på de sammanställningarna. För att köra koden kan du begära ut din egen historik från Spotify.'],
 m_h:['Five models, almost the same answer','Fem modeller, nästan samma svar'],
