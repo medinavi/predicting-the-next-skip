@@ -35,4 +35,4 @@ python code/fig_importance_three.py results figures
    hyperparameter is at the edge of its grid)
 3. v2 against v1 on the test period, with paired block bootstrap intervals, and
    the AUC within each start reason
-4. and 5. the figures, written to `figures/` (not to the Overleaf folder)
+4. and 5. the figures, written to `figures/`

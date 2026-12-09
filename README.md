@@ -33,8 +33,29 @@ Vivian dos Santos Medina and Lisa Maxbauer, Advanced Machine Learning (DABN14), 
 | `tree_logit/` | the pruned tree and the logistic regression coefficients (made by `code/make_baseline_outputs.py`) |
 | `second_listener/` | the external test on the second author's history, code and aggregated results |
 | `project_v2/` | the extension with track and artist skip history (Section 5.6), including the sensitivity check of the weight A |
-| `report_outputs/` | the tables and figures exactly as used in the report, and `check_against_report.txt` |
+| `report_outputs/` | the tables and figures of the report and `check_against_report.txt` (file names follow an earlier draft, see below) |
 | `docs/` | the interactive summary page and the scripts that build it from the results |
+
+### Report numbering
+
+The files in `report_outputs/` were numbered in an earlier draft. The numbers in them are the same as in the final report, only the numbering changed.
+
+| Final report | File |
+|---|---|
+| Table 1 | `tables/table1_features` |
+| Table 2 | `tables/table2_samples` |
+| Table 3 | `tables/table3_models` and `tables/table4_hyperparameters` |
+| Table 4 | `tables/table5_test` |
+| Table 5 | `tables/table6_within_start_reason` |
+| Table 6 | `tables/table7_paired_differences` |
+| Table 7 | `tables/table8_external` |
+| Table 8 | `tables/table9_skip_history` |
+| Figure 1 | `figures/fig1_single_panel_final_v2` (an earlier two-panel version is `fig1_skip_rate_by_year`) |
+| Figure 2 | `figures/fig2_importance_rf` |
+| Figure 3 | `tree_logit/figures/fig_tree_top` |
+| Figure 4 | `figures/fig3_oob_curve` |
+| Figure 5 | `figures/fig4_auc_by_month` |
+| Figure 6 | `figures/fig5_learning_curve` |
 
 ## Data
 
@@ -59,9 +80,13 @@ python code/holm.py results
 
 # 3. tables and figures of the report
 python code/make_report_outputs.py
+python code/make_fig1_single_panel.py
+python code/make_baseline_outputs.py data/model_features.csv results tree_logit/figures
 ```
 
-The extension and the second listener have their own steps in `project_v2/README.md` and `second_listener/README.md`. The original runs used Python 3.12, scikit-learn 1.9.1, pandas 3.1.1 and numpy 2.5.5, with seed 42. With your own history the numbers will differ, and the checks in `check_data.py` and `make_report_outputs.py` that compare against the report's numbers will say so.
+`make_baseline_outputs.py` reads `results/params.json` and `results/predictions_test.csv` and writes the tree and coefficient files next to them; `tree_logit/results/` holds the copies used in the report.
+
+The extension and the second listener have their own steps in `project_v2/README.md` and `second_listener/README.md`. The original runs used Python 3.12, scikit-learn 1.9.1, pandas 3.1.1 and numpy 2.5.5, with seed 42. With your own history the numbers will differ. The last check in `check_data.py` compares the row, skip and session counts with the report and stops with an error, so remove it (the `EXPECTED` block) before running on other data. `make_report_outputs.py` also reads the second listener's table and the extension's results, so run those steps first, and its `check_against_report.txt` will list every number that differs from the report.
 
 ## What is not in the written report
 

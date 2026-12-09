@@ -1,4 +1,4 @@
-"""Every figure and table of the report, numbered as in the report (version 5 of the PDF).
+"""Every figure and table of the report, numbered as in an earlier draft (version 5 of the PDF; README.md maps them to the final report).
 
     python code/make_report_outputs.py                 # writes to report_outputs/
     python code/make_report_outputs.py <out_folder>
@@ -482,7 +482,7 @@ ax.set_ylabel("Out-of-bag AUC")
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2)
 style_axes(ax)
 save(fig, "fig3_oob_curve")
-# The text (5.3) reads where the curves visibly flatten in Figure 3: ~100 trees for bagging and
+# The text (5.3) reads where the curves visibly flatten in Figure 4 of the report (fig3_oob_curve): ~100 trees for bagging and
 # ~200 for the forest. run_info.json uses a stricter automatic rule (first B within 0.001 of the
 # AUC at B = 500), which gives 25 and 100. Both are fine; this line only checks the rule.
 check("Text 5.3", "OOB within 0.001 of B=500 (text: ~100, ~200 by eye)",
