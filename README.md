@@ -95,4 +95,4 @@ The extension and the second listener have their own steps in `project_v2/README
 
 ## Authors and license
 
-Vivian dos Santos Medina ([@medinavi](https://github.com/medinavi)) and Lisa Maxbauer. Code under the MIT License.
+Vivian dos Santos Medina ([@medinavi](https://github.com/medinavi)) and Lisa Maxbauer ([@lisamaxbauerlm-code](https://github.com/lisamaxbauerlm-code)). Code under the MIT License.
