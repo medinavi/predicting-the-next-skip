@@ -482,7 +482,10 @@ ax.set_ylabel("Out-of-bag AUC")
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2)
 style_axes(ax)
 save(fig, "fig3_oob_curve")
-check("Text 5.3", "OOB levels off (bagging, forest)",
+# The text (5.3) reads where the curves visibly flatten in Figure 3: ~100 trees for bagging and
+# ~200 for the forest. run_info.json uses a stricter automatic rule (first B within 0.001 of the
+# AUC at B = 500), which gives 25 and 100. Both are fine; this line only checks the rule.
+check("Text 5.3", "OOB within 0.001 of B=500 (text: ~100, ~200 by eye)",
       f"{info['oob_level_off_B']['bagging']}, {info['oob_level_off_B']['random_forest']}", "25, 100")
 
 # ============================================================== Figure 4 ====

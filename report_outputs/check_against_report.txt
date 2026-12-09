@@ -154,7 +154,7 @@ Table 7    Gradient boosting - logistic regression difference         script=+0.
 Table 7    Gradient boosting - logistic regression lower              script=-0.005                         report=-0.005                         ok
 Table 7    Gradient boosting - logistic regression upper              script=+0.005                         report=+0.005                         ok
 Table 7    Gradient boosting - logistic regression Holm p             script=0.965                          report=0.965                          ok
-Text 5.3   OOB levels off (bagging, forest)                           script=25, 100                        report=25, 100                        ok
+Text 5.3   OOB within 0.001 of B=500 (text: ~100, ~200 by eye)                   script=25, 100                        report=25, 100                        ok
 Text 5.4   monthly AUC range                                          script=0.71-0.89                      report=0.71-0.89                      ok
 Text 5.4   correlation of monthly AUCs                                script=0.95-0.99                      report=0.95-0.99                      ok
 Text 5.4   test months                                                script=21                             report=21                             ok
