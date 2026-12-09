@@ -1,0 +1,40 @@
+{
+  "external_plays": 14408,
+  "external_sessions": 1058,
+  "n_boot": 2000,
+  "seed": 42,
+  "params": {
+    "logistic": {},
+    "tree": {
+      "ccp_alpha": 9.202787876546884e-05
+    },
+    "bagging": {
+      "min_samples_leaf": 400,
+      "n_estimators": 500
+    },
+    "random_forest": {
+      "max_features": 4,
+      "min_samples_leaf": 200,
+      "n_estimators": 500
+    },
+    "boosting": {
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "n_estimators": 220
+    }
+  },
+  "max_diff_from_saved_primary_predictions": {
+    "logistic": 0.0,
+    "tree": 0.0,
+    "bagging": 3.3306690738754696e-16,
+    "random_forest": 3.3306690738754696e-16,
+    "boosting": 0.0
+  },
+  "versions": {
+    "sklearn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "python": "3.12.16"
+  },
+  "minutes": 2.6
+}

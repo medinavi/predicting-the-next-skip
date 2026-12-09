@@ -1,0 +1,5 @@
+Listener,Sample,Period,Plays,Skipped (%)
+Primary,Training,May 2016-Dec 2023,87752,27.6
+,Validation,Jan 2024-Dec 2024,8421,17.1
+,Test,Jan 2025-Sep 2026,15900,15.0
+Second,External test,Mar 2020-Nov 2026,14408,37.2

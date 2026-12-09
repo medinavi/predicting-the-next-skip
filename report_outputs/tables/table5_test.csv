@@ -1,0 +1,7 @@
+Model,AUC,AUC_lo,AUC_hi,Log loss,Accuracy (%)
+Logistic regression,0.828,0.808,0.845,0.313,88.2
+Classification tree,0.823,0.801,0.84,0.317,87.8
+Bagging,0.825,0.805,0.843,0.317,87.8
+Random forest,0.83,0.81,0.847,0.311,88.4
+Gradient boosting,0.828,0.808,0.844,0.316,87.8
+Always predict no skip,0.5,,,,85.0

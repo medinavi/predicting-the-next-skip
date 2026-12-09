@@ -1,0 +1,11 @@
+{
+  "best_on_validation": "boosting",
+  "test_sessions": 681,
+  "seed": 42,
+  "oob_level_off_B": {
+    "bagging": 25,
+    "random_forest": 100
+  },
+  "final_B": 500,
+  "minutes": 6.5
+}

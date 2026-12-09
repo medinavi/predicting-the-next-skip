@@ -1,0 +1,6 @@
+Model,Prediction,Role,Hyperparameters
+Logistic regression,linear in the log-odds,interpretable baseline,none
+Classification tree,one pruned tree,single-tree benchmark,$\alpha$
+Bagging,average of $B$ unpruned trees,gain from averaging,leaf size
+Random forest,"bagging, $m$ predictors per split",gain from decorrelation,"$m$, leaf size"
+Gradient boosting,$B$ shallow trees in sequence,bias reduction,"$B$, $\lambda$, $d$"

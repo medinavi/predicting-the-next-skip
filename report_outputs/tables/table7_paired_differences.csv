@@ -1,0 +1,11 @@
+Comparison,Difference,lo,hi,Holm p
+Random forest - bagging,0.004,0.002,0.007,0.005
+Random forest - tree,0.007,0.004,0.011,0.009
+Logistic regression - tree,0.005,0.002,0.009,0.024
+Gradient boosting - tree,0.005,0.001,0.01,0.084
+Bagging - tree,0.003,-0.001,0.006,0.714
+Gradient boosting - random forest,-0.002,-0.005,0.001,0.805
+Gradient boosting - bagging,0.002,-0.001,0.006,0.805
+Random forest - logistic regression,0.002,-0.002,0.006,0.805
+Bagging - logistic regression,-0.002,-0.007,0.002,0.805
+Gradient boosting - logistic regression,0.0,-0.005,0.005,0.965

@@ -1,0 +1,6 @@
+Start reason,Plays,Skipped (%),AUC min,AUC max,AUC Logistic regression,AUC Classification tree,AUC Bagging,AUC Random forest,AUC Gradient boosting
+Previous track finished,11076,7.4,0.65,0.67,0.662,0.6539,0.6642,0.6655,0.6688
+After a skip,2405,59.0,0.54,0.6,0.6026,0.5618,0.5407,0.6003,0.5843
+Selected by the listener,1287,2.1,0.46,0.53,0.5343,0.4867,0.4973,0.458,0.4641
+After going back,295,16.3,0.5,0.55,0.5214,0.5192,0.5106,0.5494,0.5002
+Other start reasons,837,7.8,0.58,0.68,0.6365,0.5796,0.6302,0.6823,0.6483

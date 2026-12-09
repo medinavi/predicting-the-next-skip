@@ -1,0 +1,41 @@
+{
+  "logistic": {},
+  "tree": {
+    "ccp_alpha": 5.3307137981826414e-05
+  },
+  "bagging": {
+    "min_samples_leaf": 100
+  },
+  "random_forest": {
+    "max_features": 6,
+    "min_samples_leaf": 50
+  },
+  "boosting": {
+    "learning_rate": 0.05,
+    "max_depth": 4,
+    "n_estimators": 110
+  },
+  "_data": {
+    "rows": 112073,
+    "train": 87752,
+    "validation": 8421,
+    "test": 15900,
+    "skips": 28036,
+    "features": [
+      "hour",
+      "weekday",
+      "shuffle",
+      "offline",
+      "device",
+      "start_reason",
+      "first_play_track",
+      "prior_plays_track",
+      "prior_plays_artist",
+      "session_position",
+      "gap_min",
+      "skip_rate_artist",
+      "skip_rate_track"
+    ],
+    "X_hash": 3906882346364196841
+  }
+}

@@ -1,0 +1,18 @@
+# Listening data is never committed: raw exports, cleaned plays with names,
+# play-level feature tables and play-level predictions all stay local.
+data/
+**/data/
+*_PRIVATE.csv
+Streaming_History_*.json
+**/predictions_*.csv
+**/bootstrap.csv
+model_features*.csv
+*.ipynb
+.ipynb_checkpoints/
+
+# Python and OS clutter
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.Rhistory

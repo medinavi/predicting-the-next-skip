@@ -1,0 +1,27 @@
+{
+  "logistic": {},
+  "tree": {
+    "ccp_alpha": 9.202787876546884e-05
+  },
+  "bagging": {
+    "min_samples_leaf": 400,
+    "n_estimators": 25
+  },
+  "random_forest": {
+    "max_features": 4,
+    "min_samples_leaf": 200,
+    "n_estimators": 25
+  },
+  "boosting": {
+    "learning_rate": 0.05,
+    "max_depth": 4,
+    "n_estimators": 220
+  },
+  "_data": {
+    "rows": 112073,
+    "train": 87752,
+    "validation": 8421,
+    "test": 15900,
+    "skips": 28036
+  }
+}

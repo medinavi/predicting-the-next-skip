@@ -1,0 +1,6 @@
+Model,Selected values
+Logistic regression,none
+Classification tree,alpha = 0.000092 (43 leaves)
+Bagging,minimum leaf size 400
+Random forest,"m = 4, minimum leaf size 200"
+Gradient boosting,"B = 220, lambda = 0.05, d = 4"

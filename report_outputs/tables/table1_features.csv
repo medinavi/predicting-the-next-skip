@@ -1,0 +1,12 @@
+Feature,Construction,Values
+Hour of day,Reconstructed local start time,0--23
+Weekday,Reconstructed local start date,Monday--Sunday
+Shuffle mode,\texttt{shuffle},On (24.2\%) or off
+Offline mode,\texttt{offline},On (2.4\%) or off
+Device,Grouped \texttt{platform},"Phone (83.7\%), computer, smart speaker, unknown"
+Start reason,Grouped \texttt{reason\_start},"Previous track finished, after a skip, selected by the listener, after going back, other"
+First play of track,No earlier play of the same track,Yes (20.1\%) or no
+Earlier track plays,Previous plays of the same track,0--362
+Earlier artist plays,Previous plays of the same artist,"0--11,837"
+Session position,Order of the play within its session,1--416
+Gap since previous play,Current start time minus previous end time,Minutes ($\geq 0$); missing for the first play

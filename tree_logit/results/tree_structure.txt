@@ -1,0 +1,130 @@
+Pruned tree, alpha = 9.20279e-05, 43 leaves, depth 9.
+Thresholds of prior_plays_track, prior_plays_artist, session_position, gap_min are on the log(1 + x) scale. weights = [plays not skipped, skips] in the training period.
+
+|--- start_reason=fwdbtn <= 0.500
+|   |--- device=phone <= 0.500
+|   |   |--- weights: [8785.000, 361.000] class: 0
+|   |--- device=phone >  0.500
+|   |   |--- prior_plays_artist <= 5.040
+|   |   |   |--- start_reason=clickrow <= 0.500
+|   |   |   |   |--- prior_plays_track <= 3.980
+|   |   |   |   |   |--- shuffle <= 0.500
+|   |   |   |   |   |   |--- session_position <= 2.250
+|   |   |   |   |   |   |   |--- weights: [3548.000, 551.000] class: 0
+|   |   |   |   |   |   |--- session_position >  2.250
+|   |   |   |   |   |   |   |--- session_position <= 4.808
+|   |   |   |   |   |   |   |   |--- hour <= 17.500
+|   |   |   |   |   |   |   |   |   |--- weights: [5582.000, 1207.000] class: 0
+|   |   |   |   |   |   |   |   |--- hour >  17.500
+|   |   |   |   |   |   |   |   |   |--- weights: [1832.000, 564.000] class: 0
+|   |   |   |   |   |   |   |--- session_position >  4.808
+|   |   |   |   |   |   |   |   |--- weights: [155.000, 89.000] class: 0
+|   |   |   |   |   |--- shuffle >  0.500
+|   |   |   |   |   |   |--- hour <= 8.500
+|   |   |   |   |   |   |   |--- hour <= 6.500
+|   |   |   |   |   |   |   |   |--- weights: [503.000, 117.000] class: 0
+|   |   |   |   |   |   |   |--- hour >  6.500
+|   |   |   |   |   |   |   |   |--- weights: [829.000, 350.000] class: 0
+|   |   |   |   |   |   |--- hour >  8.500
+|   |   |   |   |   |   |   |--- weights: [6391.000, 1558.000] class: 0
+|   |   |   |   |--- prior_plays_track >  3.980
+|   |   |   |   |   |--- weights: [739.000, 87.000] class: 0
+|   |   |   |--- start_reason=clickrow >  0.500
+|   |   |   |   |--- shuffle <= 0.500
+|   |   |   |   |   |--- weights: [2076.000, 113.000] class: 0
+|   |   |   |   |--- shuffle >  0.500
+|   |   |   |   |   |--- gap_min <= 0.003
+|   |   |   |   |   |   |--- weights: [265.000, 26.000] class: 0
+|   |   |   |   |   |--- gap_min >  0.003
+|   |   |   |   |   |   |--- gap_min <= 0.450
+|   |   |   |   |   |   |   |--- weights: [190.000, 93.000] class: 0
+|   |   |   |   |   |   |--- gap_min >  0.450
+|   |   |   |   |   |   |   |--- weights: [198.000, 31.000] class: 0
+|   |   |--- prior_plays_artist >  5.040
+|   |   |   |--- start_reason=clickrow <= 0.500
+|   |   |   |   |--- hour <= 17.500
+|   |   |   |   |   |--- weights: [15041.000, 1751.000] class: 0
+|   |   |   |   |--- hour >  17.500
+|   |   |   |   |   |--- prior_plays_artist <= 8.382
+|   |   |   |   |   |   |--- session_position <= 4.350
+|   |   |   |   |   |   |   |--- weights: [5208.000, 858.000] class: 0
+|   |   |   |   |   |   |--- session_position >  4.350
+|   |   |   |   |   |   |   |--- weights: [392.000, 122.000] class: 0
+|   |   |   |   |   |--- prior_plays_artist >  8.382
+|   |   |   |   |   |   |--- weights: [734.000, 51.000] class: 0
+|   |   |   |--- start_reason=clickrow >  0.500
+|   |   |   |   |--- weights: [3068.000, 115.000] class: 0
+|--- start_reason=fwdbtn >  0.500
+|   |--- session_position <= 2.970
+|   |   |--- session_position <= 1.701
+|   |   |   |--- weights: [646.000, 608.000] class: 0
+|   |   |--- session_position >  1.701
+|   |   |   |--- hour <= 17.500
+|   |   |   |   |--- prior_plays_track <= 4.570
+|   |   |   |   |   |--- prior_plays_artist <= 8.366
+|   |   |   |   |   |   |--- shuffle <= 0.500
+|   |   |   |   |   |   |   |--- prior_plays_track <= 3.541
+|   |   |   |   |   |   |   |   |--- weights: [883.000, 1628.000] class: 1
+|   |   |   |   |   |   |   |--- prior_plays_track >  3.541
+|   |   |   |   |   |   |   |   |--- weights: [235.000, 276.000] class: 1
+|   |   |   |   |   |   |--- shuffle >  0.500
+|   |   |   |   |   |   |   |--- weights: [839.000, 1135.000] class: 1
+|   |   |   |   |   |--- prior_plays_artist >  8.366
+|   |   |   |   |   |   |--- weights: [35.000, 17.000] class: 0
+|   |   |   |   |--- prior_plays_track >  4.570
+|   |   |   |   |   |--- weights: [77.000, 37.000] class: 0
+|   |   |   |--- hour >  17.500
+|   |   |   |   |--- device=phone <= 0.500
+|   |   |   |   |   |--- weights: [44.000, 33.000] class: 0
+|   |   |   |   |--- device=phone >  0.500
+|   |   |   |   |   |--- weights: [832.000, 1793.000] class: 1
+|   |--- session_position >  2.970
+|   |   |--- prior_plays_artist <= 7.157
+|   |   |   |--- device=phone <= 0.500
+|   |   |   |   |--- weights: [140.000, 95.000] class: 0
+|   |   |   |--- device=phone >  0.500
+|   |   |   |   |--- shuffle <= 0.500
+|   |   |   |   |   |--- prior_plays_track <= 3.569
+|   |   |   |   |   |   |--- weekday <= 1.500
+|   |   |   |   |   |   |   |--- session_position <= 4.119
+|   |   |   |   |   |   |   |   |--- prior_plays_artist <= 6.576
+|   |   |   |   |   |   |   |   |   |--- weights: [232.000, 814.000] class: 1
+|   |   |   |   |   |   |   |   |--- prior_plays_artist >  6.576
+|   |   |   |   |   |   |   |   |   |--- weights: [19.000, 13.000] class: 0
+|   |   |   |   |   |   |   |--- session_position >  4.119
+|   |   |   |   |   |   |   |   |--- weights: [158.000, 1063.000] class: 1
+|   |   |   |   |   |   |--- weekday >  1.500
+|   |   |   |   |   |   |   |--- prior_plays_track <= 1.498
+|   |   |   |   |   |   |   |   |--- weights: [628.000, 2282.000] class: 1
+|   |   |   |   |   |   |   |--- prior_plays_track >  1.498
+|   |   |   |   |   |   |   |   |--- weights: [704.000, 1862.000] class: 1
+|   |   |   |   |   |--- prior_plays_track >  3.569
+|   |   |   |   |   |   |--- weights: [242.000, 427.000] class: 1
+|   |   |   |   |--- shuffle >  0.500
+|   |   |   |   |   |--- session_position <= 4.570
+|   |   |   |   |   |   |--- hour <= 15.500
+|   |   |   |   |   |   |   |--- hour <= 9.500
+|   |   |   |   |   |   |   |   |--- prior_plays_artist <= 5.442
+|   |   |   |   |   |   |   |   |   |--- weights: [190.000, 491.000] class: 1
+|   |   |   |   |   |   |   |   |--- prior_plays_artist >  5.442
+|   |   |   |   |   |   |   |   |   |--- weights: [73.000, 75.000] class: 1
+|   |   |   |   |   |   |   |--- hour >  9.500
+|   |   |   |   |   |   |   |   |--- weights: [425.000, 576.000] class: 1
+|   |   |   |   |   |   |--- hour >  15.500
+|   |   |   |   |   |   |   |--- weights: [502.000, 1344.000] class: 1
+|   |   |   |   |   |--- session_position >  4.570
+|   |   |   |   |   |   |--- hour <= 8.500
+|   |   |   |   |   |   |   |--- prior_plays_artist <= 4.994
+|   |   |   |   |   |   |   |   |--- weights: [13.000, 92.000] class: 1
+|   |   |   |   |   |   |   |--- prior_plays_artist >  4.994
+|   |   |   |   |   |   |   |   |--- weights: [10.000, 4.000] class: 0
+|   |   |   |   |   |   |--- hour >  8.500
+|   |   |   |   |   |   |   |--- weights: [132.000, 76.000] class: 0
+|   |   |--- prior_plays_artist >  7.157
+|   |   |   |--- prior_plays_track <= 2.862
+|   |   |   |   |--- weights: [199.000, 427.000] class: 1
+|   |   |   |--- prior_plays_track >  2.862
+|   |   |   |   |--- prior_plays_track <= 4.916
+|   |   |   |   |   |--- weights: [723.000, 996.000] class: 1
+|   |   |   |   |--- prior_plays_track >  4.916
+|   |   |   |   |   |--- weights: [22.000, 5.000] class: 0

@@ -1,0 +1,36 @@
+{
+  "A_values": [
+    1.0,
+    5.0,
+    20.0
+  ],
+  "prior": 0.2759253350350989,
+  "params": {
+    "logistic": {},
+    "tree": {
+      "ccp_alpha": 5.3307137981826414e-05
+    },
+    "bagging": {
+      "min_samples_leaf": 100,
+      "n_estimators": 500
+    },
+    "random_forest": {
+      "max_features": 6,
+      "min_samples_leaf": 50,
+      "n_estimators": 500
+    },
+    "boosting": {
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "n_estimators": 110
+    }
+  },
+  "a5_matches_saved_val_auc": true,
+  "a5_differences": {},
+  "versions": {
+    "sklearn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5"
+  },
+  "minutes": 2.6
+}

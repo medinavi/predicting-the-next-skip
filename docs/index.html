@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predicting the Next Skip</title>
+<meta name="claude:search" content="An interactive project page about predicting Spotify skips from how a track started, using ten years of personal streaming history. Visitors scroll through the data, five machine learning models, feature importance, stability over time and a test on a second listener, with hover charts and an English and Swedish switch. Dark Spotify-style header with green accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, confident project page; a newspaper graphics desk explaining one finding
+   IDEA   a listening session: every section is a track in the queue, the hero is the "how it started" meter
+   PICTURE three big skip-rate meters by start reason, drawn as player progress bars
+   COLOUR Spotify black #121212 header band, Spotify green accent, white/near-black body; model hues from a validated palette
+   TYPE   Space Grotesk 700 titles + Inter body; LAYOUT title, wide meters, stat row, then one band per section */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--alt:light-dark(#f3f6f4,#181818);--ink:light-dark(#111412,#f1f4f2);--muted:light-dark(#545b57,#a7b0ab);--line:light-dark(#dfe5e1,#2a2a2a);--accent:light-dark(#127a3d,#1ed760);--card:light-dark(#ffffff,#1d1d1d);--grid:light-dark(#e9eeea,#262626);
+--m1:light-dark(#257de0,#338ced);--m2:light-dark(#f47230,#e76624);--m3:light-dark(#00b894,#00a888);--m4:light-dark(#d99500,#d28e05);--m5:light-dark(#e0609a,#e24d8b);--off:light-dark(#c4cbc7,#4a4f4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+a{color:var(--accent)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,76px);line-height:1;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin-bottom:14px}
+h3{font-size:21px;line-height:1.2;margin:34px 0 10px}
+p{margin:0 0 14px}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--alt)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+header.band{background:#121212;color:#fff;padding-bottom:clamp(28px,4vw,52px)}
+header .by{color:#b3b3b3;font-size:15px;margin:14px 0 0}
+header .lede{font-size:clamp(17px,1.6vw,19px);color:#e6e6e6;margin:20px 0 0}
+header h1 span{color:#1ed760}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid #3a3a3a;color:#fff}
+.btn.go{background:#1ed760;color:#0b0b0b;border-color:#1ed760}
+.btn[hidden]{display:none}
+.meters{margin-top:clamp(28px,4vw,44px);display:grid;gap:18px}
+.mt{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.2em;gap:16px;align-items:center}
+.mt .lab{font-size:15px;color:#e6e6e6}
+.mt .lab small{display:block;color:#9a9a9a;font-size:13px}
+.track{height:12px;background:#3a3a3a;border-radius:6px;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#1ed760;width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.track i::after{content:"";position:absolute;right:-9px;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.mt b{font:700 clamp(24px,3vw,34px)/1 "Space Grotesk",sans-serif;text-align:right;color:#fff;white-space:nowrap}
+.cap{font-size:13.5px;color:var(--muted);margin-top:8px}
+header .cap{color:#9a9a9a}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #3a3a3a;margin-top:clamp(28px,4vw,44px)}
+.stat{padding:16px 16px 0 0}.stat+.stat{padding-left:16px;border-left:1px solid #3a3a3a}
+.stat b{display:block;font:700 clamp(28px,3.4vw,40px)/1.05 "Space Grotesk",sans-serif;color:#1ed760;white-space:nowrap}
+.stat span{font-size:14px;color:#c8c8c8}
+nav.bar{position:sticky;top:0;z-index:8;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:8px max(5vw,16px)}
+nav .scroll{display:flex;gap:4px;flex:1;scrollbar-width:none}
+nav .scroll a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px}
+nav .scroll a:hover{color:var(--ink);background:var(--alt)}
+.lang{flex:none;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{font:600 13px Inter,sans-serif;border:0;background:none;color:var(--muted);min-width:44px;min-height:36px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sq{min-height:380px}.fig.wide{min-height:360px}.fig.short{min-height:300px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pick button{font:600 13px Inter,sans-serif;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.pick button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.sw{width:11px;height:11px;border-radius:50%;flex:none}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;min-width:150px;z-index:3;display:none}
+.tip b{font-weight:600}.tip .r{display:flex;justify-content:space-between;gap:12px}.tip .r span:last-child{font-variant-numeric:tabular-nums}
+svg text{fill:var(--muted);font:12px Inter,sans-serif}
+svg .gl{stroke:var(--grid)}svg .ax{stroke:var(--line)}
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;min-height:36px;border-radius:8px;padding:2px 6px}
+.row:hover{background:var(--alt)}
+.row .nm{font-size:14.5px}
+.row .vl{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plot{position:relative;height:22px}
+.plot .ci{position:absolute;top:10px;height:2px;background:currentColor;opacity:.55}
+.plot .pt{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--bg)}
+.plot .pt.open{background:var(--bg);border:2px solid currentColor}
+.plot .ref{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--muted)}
+.plot .bar{position:absolute;top:4px;height:14px;border-radius:0 4px 4px 0;background:var(--accent)}
+.plot .rng{position:absolute;top:7px;height:8px;border-radius:4px;background:var(--off)}
+.scale{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 7.5em;gap:12px;padding:0 6px;font-size:12px;color:var(--muted)}
+.scale>div{position:relative;height:18px}.scale>div>span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--muted);margin:6px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.split{display:flex;gap:3px;margin:18px 0 6px}
+.split div{border-radius:6px;padding:12px;color:#fff;min-height:96px;overflow-wrap:anywhere}
+.rows.w .row,.scale.w{grid-template-columns:minmax(0,11em) minmax(0,1fr) 11.5em}
+.split b{display:block;font:700 clamp(15px,1.7vw,20px)/1.15 "Space Grotesk",sans-serif;overflow-wrap:normal}
+.split small{display:block;font-size:13px;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chips span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--muted);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted)}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}
+.next div{border-top:2px solid var(--accent);padding-top:12px;font-size:15px}
+footer{font-size:14px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.blk{--blk:light-dark(#f3f6f4,#1c1c1c);background:var(--blk);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.8vw,34px);margin-top:22px}
+.alt .blk{--blk:light-dark(#ffffff,#232323)}
+.blk>h3{margin:0 0 12px}.blk .two{align-items:center}
+.blk .panel{background:none;border:0;border-radius:0;padding:0}
+.blk .two>.panel,.blk .two>div>.panel{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.alt .blk .two>.panel,.alt .blk .two>div>.panel{background:var(--alt)}
+.blk>p:last-of-type{margin-bottom:18px}.after{margin:16px 0 0}
+.tip{background:var(--bg)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0;padding-left:0}
+.mt{grid-template-columns:minmax(0,1fr) 4.6em;gap:6px 12px}.mt .lab{grid-column:1/-1}
+.row,.scale{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 5.6em;gap:8px}.rows.w .row,.scale.w{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 8.6em}.row .nm{font-size:13px}.row .vl{font-size:12.5px}
+.split{flex-direction:column}.split div{flex:none!important;width:auto!important;min-width:0!important;min-height:0;padding:10px 12px}.split b{font-size:16px}}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="scroll">
+  <a href="#data" data-t="n1"></a><a href="#models" data-t="n2"></a><a href="#features" data-t="n3"></a><a href="#time" data-t="n4"></a><a href="#transfer" data-t="n5"></a><a href="#extras" data-t="n6"></a>
+</div><div class="lang" role="group" aria-label="Language"><button id="bEN" aria-pressed="true">EN</button><button id="bSV" aria-pressed="false">SV</button></div></nav>
+<header class="band"><div class="wrap">
+  <h1 data-t="h1"></h1>
+  <p class="by" data-t="by"></p>
+  <p class="lede" data-t="lede"></p>
+  <div class="links"><a class="btn go" id="lnkRepo" hidden data-t="repo"></a><a class="btn" id="lnkPdf" hidden data-t="pdf"></a></div>
+  <div class="meters" id="meters"></div>
+  <p class="cap" data-t="meterCap"></p>
+  <div class="stats">
+    <div class="stat"><b data-n="0.83">0.83</b><span data-t="s1"></span></div>
+    <div class="stat"><b data-n="0.77">0.77</b><span data-t="s2"></span></div>
+    <div class="stat"><b data-n="0.87">0.87</b><span data-t="s3"></span></div>
+    <div class="stat"><b data-int="112073">112,073</b><span data-t="s4"></span></div>
+  </div>
+</div></header>
+
+<section class="band" id="data"><div class="wrap">
+  <h2 data-t="d_h"></h2>
+  <div class="two">
+    <div><p data-t="d_p1"></p><p data-t="d_p2"></p></div>
+    <div><p data-t="d_p3"></p><div class="chips" id="feats"></div></div>
+  </div>
+  <h3 data-t="d_h3"></h3>
+  <div class="split" id="split"></div>
+  <p class="cap" data-t="d_cap"></p>
+  <p data-t="d_p4"></p>
+  <p class="note" data-t="d_priv"></p>
+</div></section>
+
+<section class="band alt" id="models"><div class="wrap">
+  <h2 data-t="m_h"></h2>
+  <p data-t="m_p1"></p>
+  <div class="blk"><div class="two">
+    <div class="panel"><div class="pick" id="pickRoc"></div><div class="fig sq" id="figRoc"><svg></svg><div class="tip"></div></div><p class="cap" data-t="m_rocCap"></p></div>
+    <div><div class="panel"><div class="scale" id="aucScale"></div><div class="rows" id="aucRows"></div><p class="cap" data-t="m_aucCap"></p></div>
+    <p class="after" data-t="m_p2"></p></div>
+  </div></div>
+  <div class="blk">
+    <h3 data-t="m_h3"></h3>
+    <p data-t="m_p3"></p>
+    <div class="panel"><div class="legend" id="pairLeg"></div><div class="scale w" id="pairScale"></div><div class="rows w" id="pairRows"></div><p class="cap" data-t="m_pairCap"></p></div>
+  </div>
+</div></section>
+
+<section class="band" id="features"><div class="wrap">
+  <h2 data-t="f_h"></h2>
+  <div class="blk"><div class="two">
+    <div><p data-t="f_p1"></p><p data-t="f_p2"></p></div>
+    <div class="panel"><div class="pick" id="pickImp"></div><div class="scale" id="impScale"></div><div class="rows" id="impRows"></div><p class="cap" data-t="f_cap"></p></div>
+  </div></div>
+  <div class="blk">
+    <h3 data-t="f_h3"></h3>
+    <p data-t="f_p3"></p>
+    <div class="panel"><div class="legend" id="wLeg"></div><div class="scale" id="wScale"></div><div class="rows" id="wRows"></div><p class="cap" data-t="f_wCap"></p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="time"><div class="wrap">
+  <h2 data-t="t_h"></h2>
+  <div class="blk">
+    <p data-t="t_p1"></p>
+    <div class="panel"><div class="pick" id="pickMon"></div><div class="fig wide" id="figMon"><svg></svg><div class="tip"></div></div><p class="cap" data-t="t_cap"></p></div>
+  </div>
+  <div class="blk">
+    <h3 data-t="t_h3"></h3>
+    <div class="two">
+      <div><p data-t="t_p2"></p><p data-t="t_p3"></p></div>
+      <div class="panel"><div class="fig short" id="figLc"><svg></svg><div class="tip"></div></div><p class="cap" data-t="t_lcCap"></p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="transfer"><div class="wrap">
+  <h2 data-t="x_h"></h2>
+  <p data-t="x_p1"></p>
+  <div class="blk"><div class="two">
+    <div class="panel"><div class="legend" id="xLeg"></div><div class="scale" id="xScale"></div><div class="rows" id="xRows"></div><p class="cap" data-t="x_cap"></p></div>
+    <div><p data-t="x_p2"></p><p data-t="x_p3"></p></div>
+  </div></div>
+  <div class="blk">
+    <h3 data-t="x_h3"></h3>
+    <div class="two">
+      <div><p data-t="x_p4"></p></div>
+      <div class="panel"><div class="pick" id="pickCal"></div><div class="legend" id="calLeg"></div><div class="fig sq" id="figCal"><svg></svg><div class="tip"></div></div><p class="cap" data-t="x_calCap"></p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="extras"><div class="wrap">
+  <h2 data-t="e_h"></h2>
+  <p data-t="e_p0"></p>
+  <div class="blk">
+    <h3 data-t="e_h1"></h3>
+    <div class="two">
+      <div><p data-t="e_p1"></p></div>
+      <div class="panel"><div class="legend" id="eLeg"></div><div class="scale w" id="eScale"></div><div class="rows w" id="eRows"></div><p class="cap" data-t="e_cap"></p></div>
+    </div>
+  </div>
+  <div class="blk">
+    <h3 data-t="e_h2"></h3>
+    <div class="two">
+      <div><p data-t="e_p2"></p></div>
+      <div class="panel scroll"><table id="aTab"></table><p class="cap" data-t="e_aCap"></p></div>
+    </div>
+  </div>
+  <h3 data-t="e_h3"></h3>
+  <div class="next"><div data-t="e_n1"></div><div data-t="e_n2"></div><div data-t="e_n3"></div></div>
+  <h3 data-t="e_h4"></h3>
+  <p data-t="e_p4"></p>
+</div></section>
+
+<footer class="band"><div class="wrap"><p data-t="foot"></p></div></footer>
+
+<script id="skipdata" type="application/json">{"grid":[0.0,0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.1,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18,0.19,0.2,0.21,0.22,0.23,0.24,0.25,0.26,0.27,0.28,0.29,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4,0.41,0.42,0.43,0.44,0.45,0.46,0.47,0.48,0.49,0.5,0.51,0.52,0.53,0.54,0.55,0.56,0.57,0.58,0.59,0.6,0.61,0.62,0.63,0.64,0.65,0.66,0.67,0.68,0.69,0.7,0.71,0.72,0.73,0.74,0.75,0.76,0.77,0.78,0.79,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0],"primary":{"n":15900,"skip_rate":0.1499,"roc":{"logistic":[0.0004,0.1208,0.229,0.3305,0.4199,0.4883,0.5562,0.5919,0.6023,0.6095,0.6158,0.6263,0.6363,0.6481,0.6552,0.6636,0.6741,0.6803,0.6883,0.6942,0.7022,0.7097,0.7177,0.7248,0.7336,0.7412,0.7508,0.7576,0.7651,0.7727,0.7802,0.7907,0.7982,0.8083,0.8163,0.8226,0.828,0.8356,0.8377,0.8431,0.849,0.8557,0.8591,0.8654,0.8691,0.8729,0.8779,0.88,0.8813,0.8842,0.8876,0.893,0.8956,0.8972,0.901,0.9027,0.9052,0.9073,0.9107,0.9136,0.9157,0.919,0.922,0.9232,0.9262,0.9274,0.9291,0.9308,0.9333,0.9367,0.9388,0.9404,0.9434,0.9459,0.948,0.9505,0.9539,0.9572,0.9602,0.961,0.9648,0.9681,0.9706,0.9736,0.9765,0.9807,0.982,0.9836,0.9866,0.9887,0.9912,0.992,0.9941,0.9945,0.995,0.9958,0.9962,0.9966,0.9975,0.9992,1.0],"tree":[0.0004,0.1032,0.2154,0.3086,0.368,0.4689,0.5161,0.566,0.5966,0.6048,0.613,0.6212,0.6294,0.6376,0.6474,0.6578,0.675,0.6833,0.6917,0.7,0.7083,0.7166,0.725,0.7332,0.7401,0.747,0.754,0.7609,0.7677,0.7749,0.7821,0.7893,0.7965,0.8036,0.8094,0.8147,0.8199,0.8251,0.8303,0.8355,0.8407,0.8459,0.8511,0.8564,0.8616,0.8668,0.872,0.8772,0.8824,0.8874,0.8914,0.8953,0.8971,0.8982,0.8992,0.9008,0.9031,0.9053,0.9076,0.9099,0.9122,0.9145,0.9167,0.919,0.9213,0.9236,0.9259,0.9282,0.9304,0.9327,0.935,0.9373,0.9396,0.9419,0.9441,0.9464,0.9487,0.951,0.9533,0.9555,0.9578,0.9601,0.9624,0.9647,0.967,0.9692,0.9715,0.9738,0.9761,0.9784,0.9806,0.9829,0.9852,0.9875,0.9898,0.9921,0.9943,0.9957,0.9971,0.9986,1.0],"bagging":[0.0,0.0969,0.1967,0.2823,0.3658,0.4333,0.518,0.5831,0.6019,0.6154,0.6233,0.6363,0.6443,0.6535,0.6678,0.6741,0.682,0.69,0.6938,0.7039,0.7118,0.7202,0.729,0.7391,0.7466,0.7538,0.7638,0.7693,0.7756,0.7827,0.7857,0.794,0.8003,0.8083,0.815,0.8213,0.828,0.8339,0.8398,0.8477,0.8536,0.8557,0.8586,0.8628,0.8666,0.8691,0.8742,0.8771,0.8796,0.8838,0.888,0.8897,0.8909,0.8939,0.8972,0.8981,0.9002,0.9023,0.9044,0.9073,0.9107,0.9128,0.9153,0.919,0.9211,0.9237,0.9274,0.9299,0.9354,0.9388,0.9413,0.9434,0.9451,0.9467,0.9476,0.9484,0.9505,0.9539,0.9547,0.9568,0.9597,0.9639,0.966,0.9681,0.9711,0.9732,0.9748,0.9794,0.9815,0.9824,0.9836,0.9845,0.9878,0.9912,0.9937,0.995,0.9958,0.9971,0.9996,0.9996,1.0],"random_forest":[0.0,0.1145,0.2181,0.3205,0.4136,0.4832,0.5575,0.5914,0.607,0.6225,0.6288,0.6367,0.6481,0.6552,0.6644,0.6724,0.6833,0.693,0.7001,0.7081,0.7139,0.7206,0.7303,0.7366,0.7429,0.7487,0.7559,0.763,0.7727,0.7836,0.7915,0.8012,0.8087,0.8175,0.8201,0.8263,0.8347,0.8398,0.8444,0.8515,0.857,0.8637,0.8679,0.8733,0.8758,0.88,0.8826,0.8846,0.8876,0.8914,0.893,0.896,0.8985,0.8997,0.9018,0.9044,0.9081,0.9107,0.9148,0.9174,0.9186,0.9199,0.9228,0.9245,0.9274,0.9287,0.9299,0.9304,0.9325,0.9341,0.9358,0.9379,0.9396,0.9417,0.9451,0.9463,0.9488,0.9518,0.9539,0.9568,0.9585,0.9606,0.9635,0.9643,0.9683,0.9694,0.9732,0.9765,0.9773,0.9786,0.9824,0.9849,0.9857,0.987,0.9899,0.9933,0.9941,0.9971,0.9987,0.9996,1.0],"boosting":[0.0,0.1137,0.2244,0.3171,0.4044,0.4681,0.526,0.5671,0.5969,0.607,0.6183,0.6321,0.6418,0.6497,0.6602,0.6708,0.6808,0.6879,0.6951,0.7076,0.7156,0.724,0.7278,0.7353,0.7412,0.7504,0.7555,0.763,0.7689,0.776,0.7815,0.7882,0.7953,0.8033,0.81,0.8188,0.8251,0.8318,0.8406,0.8448,0.8494,0.8536,0.857,0.862,0.8641,0.8695,0.8747,0.8796,0.8821,0.8867,0.8888,0.8897,0.8909,0.8947,0.8996,0.9052,0.9067,0.9102,0.9111,0.9132,0.9165,0.9228,0.9245,0.9253,0.927,0.9304,0.932,0.9346,0.9371,0.9388,0.9425,0.9446,0.9463,0.9492,0.9509,0.9551,0.9568,0.9602,0.9627,0.9635,0.9669,0.9681,0.9706,0.9719,0.974,0.9782,0.9794,0.9815,0.9828,0.9845,0.9862,0.9883,0.9899,0.9912,0.9933,0.9962,0.9975,0.9979,0.9979,0.9987,1.0]},"cal":{"logistic":[{"pred":0.021,"obs":0.0189,"n":1590},{"pred":0.0323,"obs":0.0447,"n":1590},{"pred":0.0417,"obs":0.0428,"n":1590},{"pred":0.052,"obs":0.0421,"n":1590},{"pred":0.0844,"obs":0.0503,"n":1590},{"pred":0.1178,"obs":0.0931,"n":1590},{"pred":0.1477,"obs":0.127,"n":1590},{"pred":0.1833,"obs":0.1201,"n":1590},{"pred":0.3343,"obs":0.3132,"n":1590},{"pred":0.6894,"obs":0.6472,"n":1590}],"tree":[{"pred":0.0392,"obs":0.0374,"n":6382},{"pred":0.0915,"obs":0.0721,"n":3037},{"pred":0.131,"obs":0.1108,"n":957},{"pred":0.1638,"obs":0.1203,"n":1762},{"pred":0.2215,"obs":0.1472,"n":1284},{"pred":0.4584,"obs":0.5087,"n":1032},{"pred":0.7107,"obs":0.6183,"n":1446}],"bagging":[{"pred":0.0215,"obs":0.027,"n":1590},{"pred":0.0291,"obs":0.0415,"n":1590},{"pred":0.0356,"obs":0.0409,"n":1590},{"pred":0.0442,"obs":0.0434,"n":1590},{"pred":0.0651,"obs":0.0503,"n":1590},{"pred":0.1063,"obs":0.0862,"n":1590},{"pred":0.1434,"obs":0.1126,"n":1590},{"pred":0.186,"obs":0.1305,"n":1594},{"pred":0.3993,"obs":0.3569,"n":1586},{"pred":0.7181,"obs":0.6107,"n":1590}],"random_forest":[{"pred":0.0309,"obs":0.0333,"n":1590},{"pred":0.0379,"obs":0.0371,"n":1590},{"pred":0.0462,"obs":0.0346,"n":1590},{"pred":0.0611,"obs":0.0403,"n":1590},{"pred":0.0825,"obs":0.0428,"n":1590},{"pred":0.114,"obs":0.0912,"n":1590},{"pred":0.1491,"obs":0.1214,"n":1590},{"pred":0.1829,"obs":0.1264,"n":1590},{"pred":0.3623,"obs":0.3252,"n":1590},{"pred":0.6814,"obs":0.6472,"n":1590}],"boosting":[{"pred":0.0251,"obs":0.0258,"n":1590},{"pred":0.036,"obs":0.0333,"n":1590},{"pred":0.0408,"obs":0.0428,"n":1590},{"pred":0.0488,"obs":0.0409,"n":1591},{"pred":0.0672,"obs":0.0623,"n":1589},{"pred":0.1065,"obs":0.0912,"n":1590},{"pred":0.1467,"obs":0.1075,"n":1590},{"pred":0.1884,"obs":0.1314,"n":1590},{"pred":0.3061,"obs":0.3264,"n":1590},{"pred":0.6977,"obs":0.6377,"n":1590}]},"auc":{"logistic":0.8277,"tree":0.8226,"bagging":0.8255,"random_forest":0.8299,"boosting":0.8278}},"second":{"n":14408,"skip_rate":0.3715,"roc":{"logistic":[0.0,0.0454,0.1209,0.1935,0.2899,0.3613,0.4474,0.5158,0.5974,0.6877,0.7663,0.8203,0.8218,0.8235,0.8246,0.8263,0.83,0.8304,0.8317,0.833,0.8343,0.8364,0.8373,0.8403,0.844,0.8464,0.8494,0.852,0.8545,0.8571,0.8603,0.8627,0.8646,0.8692,0.8732,0.876,0.8791,0.8821,0.8853,0.8881,0.8903,0.8935,0.8956,0.8973,0.8997,0.9027,0.9055,0.909,0.9116,0.915,0.9197,0.9219,0.9258,0.9283,0.9331,0.9369,0.9404,0.9426,0.9468,0.9486,0.9512,0.9533,0.9559,0.9595,0.9619,0.9662,0.9671,0.9709,0.9725,0.9744,0.9763,0.978,0.9793,0.9804,0.9817,0.9837,0.9843,0.9849,0.9869,0.988,0.9894,0.9916,0.9929,0.9938,0.9946,0.9951,0.9966,0.997,0.9976,0.9983,0.9983,0.9985,0.9987,0.9987,0.9989,0.9989,0.9993,0.9994,0.9994,0.9994,1.0],"tree":[0.0,0.0642,0.1507,0.2372,0.3201,0.3885,0.4609,0.5598,0.6331,0.6944,0.7522,0.8198,0.8204,0.821,0.822,0.823,0.8257,0.8266,0.8275,0.8285,0.8294,0.8303,0.8328,0.8367,0.8406,0.8445,0.8485,0.8524,0.8563,0.8603,0.8642,0.8681,0.8721,0.876,0.8799,0.8838,0.8878,0.8917,0.8956,0.8996,0.9035,0.9074,0.9114,0.9153,0.9192,0.9231,0.9251,0.9266,0.9279,0.9292,0.9305,0.9326,0.9361,0.9396,0.943,0.9465,0.95,0.9531,0.9537,0.9547,0.9557,0.9568,0.9578,0.9588,0.9598,0.963,0.9667,0.9703,0.974,0.9768,0.9794,0.982,0.9846,0.9873,0.9899,0.9925,0.9951,0.9974,0.9974,0.9975,0.9976,0.9977,0.9978,0.9979,0.998,0.9982,0.9983,0.9984,0.9985,0.9986,0.9987,0.9988,0.9989,0.999,0.9991,0.9992,0.9993,0.9995,0.9997,0.9998,1.0],"bagging":[0.0,0.0536,0.145,0.2216,0.298,0.3807,0.4738,0.5769,0.6497,0.7073,0.7781,0.8201,0.8208,0.8214,0.822,0.8248,0.8276,0.8294,0.8302,0.833,0.835,0.8365,0.8386,0.8407,0.844,0.8457,0.8477,0.8513,0.8552,0.8569,0.8599,0.8633,0.867,0.8709,0.8739,0.878,0.8821,0.8846,0.887,0.892,0.8939,0.8956,0.8978,0.8991,0.9004,0.9044,0.9081,0.9135,0.9159,0.9193,0.9238,0.9273,0.9307,0.9335,0.9361,0.9387,0.941,0.9445,0.9511,0.955,0.9576,0.9591,0.9613,0.963,0.9658,0.9688,0.9718,0.9748,0.9774,0.9798,0.9826,0.9843,0.9879,0.9903,0.9925,0.9942,0.9944,0.9944,0.9949,0.9951,0.9951,0.9953,0.9957,0.9957,0.9961,0.9972,0.9976,0.9981,0.9983,0.9989,0.9991,0.9991,0.9991,0.9991,0.9993,0.9994,0.9994,0.9994,0.9996,0.9996,1.0],"random_forest":[0.0002,0.0516,0.1255,0.2137,0.2946,0.3751,0.4566,0.5371,0.6195,0.6942,0.7648,0.8207,0.8216,0.8242,0.8263,0.8281,0.8294,0.8324,0.835,0.8371,0.8405,0.8421,0.844,0.8457,0.8474,0.8504,0.8522,0.8548,0.8582,0.8612,0.8634,0.8661,0.8674,0.8702,0.8724,0.8767,0.8816,0.8842,0.8875,0.8903,0.893,0.8978,0.9014,0.9025,0.9051,0.9073,0.9096,0.9129,0.9156,0.9187,0.9215,0.9268,0.9309,0.9339,0.9367,0.9398,0.943,0.9475,0.9512,0.9539,0.958,0.9611,0.9645,0.9667,0.9682,0.9724,0.9774,0.9804,0.9817,0.9837,0.9849,0.9862,0.988,0.9894,0.9916,0.9944,0.9955,0.9963,0.9965,0.9966,0.9974,0.9974,0.9976,0.9978,0.9978,0.9978,0.9981,0.9983,0.9983,0.9983,0.9983,0.9987,0.9991,0.9993,0.9994,0.9994,0.9996,0.9996,0.9998,1.0,1.0],"boosting":[0.0002,0.0551,0.1349,0.2203,0.2987,0.3711,0.4526,0.5233,0.5939,0.6693,0.7447,0.8145,0.8223,0.8246,0.8274,0.8307,0.8356,0.8364,0.839,0.842,0.8436,0.8457,0.8485,0.8507,0.853,0.8573,0.859,0.8608,0.8625,0.8653,0.867,0.8702,0.8735,0.8761,0.8782,0.8816,0.8832,0.8855,0.8881,0.8916,0.8963,0.8984,0.9017,0.9053,0.9079,0.9094,0.9129,0.9146,0.9182,0.9204,0.9228,0.9258,0.9294,0.9335,0.9359,0.9391,0.9413,0.944,0.9466,0.9489,0.9505,0.9535,0.9557,0.9602,0.9613,0.9639,0.9651,0.9671,0.9697,0.9712,0.9733,0.9748,0.9772,0.9791,0.9802,0.9808,0.9821,0.9839,0.9847,0.9864,0.988,0.9884,0.991,0.9925,0.9942,0.9955,0.9961,0.9968,0.9978,0.9983,0.9985,0.9989,0.9991,0.9993,0.9993,0.9993,0.9993,0.9996,0.9998,1.0,1.0]},"cal":{"logistic":[{"pred":0.0698,"obs":0.0194,"n":1441},{"pred":0.1016,"obs":0.0708,"n":1441},{"pred":0.1224,"obs":0.1339,"n":1441},{"pred":0.1434,"obs":0.1604,"n":1440},{"pred":0.1678,"obs":0.1485,"n":1441},{"pred":0.2018,"obs":0.1131,"n":1441},{"pred":0.4926,"obs":0.6111,"n":1440},{"pred":0.6409,"obs":0.83,"n":1441},{"pred":0.6805,"obs":0.8341,"n":1441},{"pred":0.7324,"obs":0.7939,"n":1441}],"tree":[{"pred":0.0487,"obs":0.0068,"n":2046},{"pred":0.1033,"obs":0.1255,"n":972},{"pred":0.1301,"obs":0.1273,"n":1823},{"pred":0.1933,"obs":0.1695,"n":3174},{"pred":0.2536,"obs":0.063,"n":873},{"pred":0.4961,"obs":0.724,"n":1663},{"pred":0.5877,"obs":0.8467,"n":1011},{"pred":0.7135,"obs":0.8256,"n":2672},{"pred":0.8039,"obs":0.7241,"n":174}],"bagging":[{"pred":0.0504,"obs":0.0132,"n":1441},{"pred":0.103,"obs":0.0583,"n":1441},{"pred":0.1361,"obs":0.1506,"n":1441},{"pred":0.1709,"obs":0.1548,"n":1441},{"pred":0.1972,"obs":0.1549,"n":1440},{"pred":0.2251,"obs":0.1201,"n":1441},{"pred":0.4579,"obs":0.5819,"n":1440},{"pred":0.6051,"obs":0.8321,"n":1441},{"pred":0.6575,"obs":0.8362,"n":1441},{"pred":0.7147,"obs":0.8133,"n":1441}],"random_forest":[{"pred":0.0749,"obs":0.0083,"n":1441},{"pred":0.1075,"obs":0.052,"n":1441},{"pred":0.1415,"obs":0.1561,"n":1441},{"pred":0.168,"obs":0.1493,"n":1440},{"pred":0.1888,"obs":0.1534,"n":1441},{"pred":0.2086,"obs":0.1207,"n":1441},{"pred":0.4659,"obs":0.6139,"n":1440},{"pred":0.6172,"obs":0.8244,"n":1441},{"pred":0.6587,"obs":0.8265,"n":1441},{"pred":0.6992,"obs":0.8105,"n":1441}],"boosting":[{"pred":0.0595,"obs":0.0187,"n":1441},{"pred":0.1051,"obs":0.084,"n":1441},{"pred":0.1333,"obs":0.118,"n":1441},{"pred":0.1649,"obs":0.1417,"n":1440},{"pred":0.1954,"obs":0.1443,"n":1441},{"pred":0.2256,"obs":0.1284,"n":1441},{"pred":0.4423,"obs":0.6326,"n":1440},{"pred":0.5944,"obs":0.8126,"n":1441},{"pred":0.6591,"obs":0.8223,"n":1441},{"pred":0.7222,"obs":0.8126,"n":1441}]},"auc":{"logistic":0.8692,"tree":0.8758,"bagging":0.8741,"random_forest":0.874,"boosting":0.8718}},"metrics":{"primary":{"logistic":{"val_auc":0.857189,"auc":0.827684,"auc_lo":0.807912,"auc_hi":0.844559,"log_loss":0.312522,"accuracy":0.881824,"mean_pred":0.170395},"tree":{"val_auc":0.859431,"auc":0.822573,"auc_lo":0.801467,"auc_hi":0.839873,"log_loss":0.317267,"accuracy":0.878428,"mean_pred":0.171507},"bagging":{"val_auc":0.863962,"auc":0.825456,"auc_lo":0.805253,"auc_hi":0.842646,"log_loss":0.316766,"accuracy":0.878176,"mean_pred":0.174805},"random_forest":{"val_auc":0.865098,"auc":0.829884,"auc_lo":0.809686,"auc_hi":0.847112,"log_loss":0.311282,"accuracy":0.883899,"mean_pred":0.174816},"boosting":{"val_auc":0.869115,"auc":0.827779,"auc_lo":0.808448,"auc_hi":0.844145,"log_loss":0.315744,"accuracy":0.877925,"mean_pred":0.166329}},"second":{"logistic":{"auc":0.869161,"auc_lo":0.857468,"auc_hi":0.880084,"log_loss":0.413626,"accuracy":0.866047,"mean_pred":0.335328},"tree":{"auc":0.875769,"auc_lo":0.864828,"auc_hi":0.886202,"log_loss":0.424794,"accuracy":0.837382,"mean_pred":0.328823},"bagging":{"auc":0.874051,"auc_lo":0.862341,"auc_hi":0.884778,"log_loss":0.420742,"accuracy":0.856746,"mean_pred":0.331803},"random_forest":{"auc":0.873998,"auc_lo":0.862384,"auc_hi":0.884667,"log_loss":0.418409,"accuracy":0.864728,"mean_pred":0.333034},"boosting":{"auc":0.871814,"auc_lo":0.860503,"auc_hi":0.882051,"log_loss":0.429065,"accuracy":0.843212,"mean_pred":0.330189}}},"benchmark":{"primary":0.769705,"second":0.874515},"pairs":[{"a":"random_forest","b":"bagging","diff":0.004429,"lo":0.001912,"hi":0.007036,"p":0.005},{"a":"random_forest","b":"tree","diff":0.007311,"lo":0.00369,"hi":0.010982,"p":0.009},{"a":"tree","b":"logistic","diff":-0.005111,"lo":-0.009063,"hi":-0.00153,"p":0.024},{"a":"boosting","b":"tree","diff":0.005206,"lo":0.000889,"hi":0.009526,"p":0.084},{"a":"bagging","b":"tree","diff":0.002882,"lo":-0.000697,"hi":0.00647,"p":0.714},{"a":"boosting","b":"random_forest","diff":-0.002106,"lo":-0.005022,"hi":0.000921,"p":0.805},{"a":"boosting","b":"bagging","diff":0.002323,"lo":-0.001179,"hi":0.005946,"p":0.805},{"a":"random_forest","b":"logistic","diff":0.0022,"lo":-0.001835,"hi":0.006138,"p":0.805},{"a":"bagging","b":"logistic","diff":-0.002229,"lo":-0.006685,"hi":0.00201,"p":0.805},{"a":"boosting","b":"logistic","diff":9.4e-05,"lo":-0.004876,"hi":0.004935,"p":0.965}],"importance":{"random_forest":[{"f":"start_reason","v":0.196093,"sd":0.004781},{"f":"device","v":0.04859,"sd":0.003185},{"f":"prior_plays_artist","v":0.005113,"sd":0.001309},{"f":"session_position","v":0.003846,"sd":0.000773},{"f":"hour","v":0.001916,"sd":0.000605},{"f":"shuffle","v":0.001624,"sd":0.000432},{"f":"prior_plays_track","v":0.001499,"sd":0.000754},{"f":"track history (first play, earlier plays)","v":0.000925,"sd":0.000529},{"f":"weekday","v":0.000912,"sd":0.000232},{"f":"offline","v":0.000322,"sd":8.1e-05},{"f":"first_play_track","v":0.000231,"sd":0.000143},{"f":"gap_min","v":-0.000115,"sd":0.000282}],"bagging":[{"f":"start_reason","v":0.202072,"sd":0.005101},{"f":"device","v":0.045726,"sd":0.003669},{"f":"prior_plays_artist","v":0.005144,"sd":0.001352},{"f":"session_position","v":0.00359,"sd":0.000689},{"f":"hour","v":0.00224,"sd":0.000513},{"f":"prior_plays_track","v":0.001349,"sd":0.000581},{"f":"track history (first play, earlier plays)","v":0.001227,"sd":0.000455},{"f":"shuffle","v":0.000933,"sd":0.000296},{"f":"weekday","v":0.000758,"sd":0.000345},{"f":"first_play_track","v":7.6e-05,"sd":1.9e-05},{"f":"offline","v":0.0,"sd":0.0},{"f":"gap_min","v":-0.001392,"sd":0.000222}],"boosting":[{"f":"start_reason","v":0.209254,"sd":0.005104},{"f":"device","v":0.047086,"sd":0.003168},{"f":"session_position","v":0.004953,"sd":0.000994},{"f":"prior_plays_artist","v":0.003667,"sd":0.001451},{"f":"prior_plays_track","v":0.00271,"sd":0.001212},{"f":"track history (first play, earlier plays)","v":0.002313,"sd":0.001132},{"f":"gap_min","v":0.002098,"sd":0.00087},{"f":"shuffle","v":0.001998,"sd":0.000386},{"f":"hour","v":0.001863,"sd":0.000725},{"f":"weekday","v":0.001144,"sd":0.000193},{"f":"offline","v":0.000859,"sd":0.000327},{"f":"first_play_track","v":0.000411,"sd":9.3e-05}]},"within":[{"reason":"backbtn","plays":295,"skip":0.162712,"logistic":0.521424,"tree":0.519231,"bagging":0.510628,"random_forest":0.549426,"boosting":0.500169,"rf_v2":0.660003},{"reason":"clickrow","plays":1287,"skip":0.020979,"logistic":0.534303,"tree":0.486714,"bagging":0.49731,"random_forest":0.457966,"boosting":0.464109,"rf_v2":0.547119},{"reason":"fwdbtn","plays":2405,"skip":0.590437,"logistic":0.602593,"tree":0.561756,"bagging":0.54068,"random_forest":0.60027,"boosting":0.584267,"rf_v2":0.647338},{"reason":"other","plays":837,"skip":0.077658,"logistic":0.636528,"tree":0.579603,"bagging":0.630191,"random_forest":0.682264,"boosting":0.648276,"rf_v2":0.749123},{"reason":"trackdone","plays":11076,"skip":0.074395,"logistic":0.661998,"tree":0.653925,"bagging":0.664189,"random_forest":0.665533,"boosting":0.668781,"rf_v2":0.714414}],"within_second":[{"reason":"fwdbtn","plays":5355,"skip":0.819795,"logistic":0.47511,"tree":0.503018,"bagging":0.504507,"random_forest":0.487982,"boosting":0.482782},{"reason":"trackdone","plays":5141,"skip":0.131881,"logistic":0.459252,"tree":0.495157,"bagging":0.487909,"random_forest":0.48622,"boosting":0.5063},{"reason":"clickrow","plays":2278,"skip":0.007024,"logistic":0.448359,"tree":0.475589,"bagging":0.512392,"random_forest":0.573801,"boosting":0.547027},{"reason":"other","plays":1333,"skip":0.140285,"logistic":0.46846,"tree":0.519759,"bagging":0.472212,"random_forest":0.506043,"boosting":0.499869},{"reason":"backbtn","plays":301,"skip":0.272425,"logistic":0.542432,"tree":0.471767,"bagging":0.559249,"random_forest":0.612373,"boosting":0.634425}],"months":[{"month":"2025-01","plays":419,"skip":0.198091,"logistic":0.812106,"tree":0.816588,"bagging":0.817395,"random_forest":0.817126,"boosting":0.81345},{"month":"2025-02","plays":492,"skip":0.123984,"logistic":0.870412,"tree":0.871401,"bagging":0.872694,"random_forest":0.86813,"boosting":0.876212},{"month":"2025-03","plays":498,"skip":0.120482,"logistic":0.871994,"tree":0.878786,"bagging":0.858562,"random_forest":0.865811,"boosting":0.857782},{"month":"2025-04","plays":517,"skip":0.172147,"logistic":0.752363,"tree":0.726662,"bagging":0.722383,"random_forest":0.72401,"boosting":0.714231},{"month":"2025-05","plays":803,"skip":0.144458,"logistic":0.7921,"tree":0.792991,"bagging":0.795663,"random_forest":0.79614,"boosting":0.798637},{"month":"2025-06","plays":471,"skip":0.276008,"logistic":0.869817,"tree":0.852989,"bagging":0.868881,"random_forest":0.871577,"boosting":0.855098},{"month":"2025-07","plays":375,"skip":0.248,"logistic":0.842713,"tree":0.827404,"bagging":0.835335,"random_forest":0.835049,"boosting":0.824087},{"month":"2025-08","plays":563,"skip":0.241563,"logistic":0.805362,"tree":0.795142,"bagging":0.812268,"random_forest":0.816194,"boosting":0.816616},{"month":"2025-09","plays":843,"skip":0.105575,"logistic":0.797246,"tree":0.804287,"bagging":0.813549,"random_forest":0.821544,"boosting":0.825805},{"month":"2025-10","plays":1190,"skip":0.147059,"logistic":0.831628,"tree":0.840436,"bagging":0.830928,"random_forest":0.834702,"boosting":0.830933},{"month":"2025-11","plays":1329,"skip":0.060196,"logistic":0.752512,"tree":0.730179,"bagging":0.713871,"random_forest":0.730835,"boosting":0.732026},{"month":"2025-12","plays":1063,"skip":0.121355,"logistic":0.810783,"tree":0.795947,"bagging":0.809023,"random_forest":0.814862,"boosting":0.810642},{"month":"2026-01","plays":1043,"skip":0.095877,"logistic":0.750498,"tree":0.741734,"bagging":0.755106,"random_forest":0.752365,"boosting":0.756448},{"month":"2026-02","plays":872,"skip":0.110092,"logistic":0.870074,"tree":0.8532,"bagging":0.861644,"random_forest":0.87049,"boosting":0.86959},{"month":"2026-03","plays":1364,"skip":0.106305,"logistic":0.87722,"tree":0.865076,"bagging":0.884546,"random_forest":0.885536,"boosting":0.878482},{"month":"2026-04","plays":626,"skip":0.178914,"logistic":0.874826,"tree":0.882661,"bagging":0.877588,"random_forest":0.878422,"boosting":0.882313},{"month":"2026-05","plays":681,"skip":0.176211,"logistic":0.833824,"tree":0.827228,"bagging":0.839713,"random_forest":0.842914,"boosting":0.845462},{"month":"2026-06","plays":681,"skip":0.229075,"logistic":0.853114,"tree":0.830879,"bagging":0.825891,"random_forest":0.831197,"boosting":0.842173},{"month":"2026-07","plays":818,"skip":0.212714,"logistic":0.78409,"tree":0.783162,"bagging":0.796999,"random_forest":0.797771,"boosting":0.788842},{"month":"2026-08","plays":823,"skip":0.219927,"logistic":0.817275,"tree":0.803786,"bagging":0.800339,"random_forest":0.810709,"boosting":0.790808},{"month":"2026-09","plays":429,"skip":0.137529,"logistic":0.773889,"tree":0.754856,"bagging":0.764224,"random_forest":0.760376,"boosting":0.771438}],"learning":[{"months":"3","plays":2180,"auc":0.770705,"lo":0.749132,"hi":0.791143},{"months":"6","plays":5970,"auc":0.793212,"lo":0.770918,"hi":0.813132},{"months":"12","plays":12468,"auc":0.808577,"lo":0.787869,"hi":0.826076},{"months":"24","plays":24423,"auc":0.819767,"lo":0.800166,"hi":0.837154},{"months":"48","plays":50403,"auc":0.826464,"lo":0.807305,"hi":0.842512},{"months":"all","plays":87752,"auc":0.827779,"lo":0.808448,"hi":0.844145}],"extension":[{"model":"logistic","v1":0.827684,"v2":0.849102,"lo":0.015967,"hi":0.027665},{"model":"tree","v1":0.822573,"v2":0.839179,"lo":0.009489,"hi":0.024539},{"model":"bagging","v1":0.825456,"v2":0.848928,"lo":0.016774,"hi":0.031163},{"model":"random_forest","v1":0.829884,"v2":0.850282,"lo":0.014038,"hi":0.027537},{"model":"boosting","v1":0.827779,"v2":0.850926,"lo":0.016454,"hi":0.03023}],"sensitivity_A":[{"model":"logistic","A1":0.880032,"A5":0.879981,"A20":0.876467,"none":0.857189},{"model":"tree","A1":0.875932,"A5":0.873701,"A20":0.867912,"none":0.859431},{"model":"bagging","A1":0.885188,"A5":0.885274,"A20":0.885076,"none":0.863962},{"model":"random_forest","A1":0.887738,"A5":0.887126,"A20":0.885999,"none":0.865098},{"model":"boosting","A1":0.885593,"A5":0.885099,"A20":0.883014,"none":0.869115}]}</script>
+<script>
+{
+const REPO_URL = "", PDF_URL = "";   // fill in once the GitHub repository exists
+const D = JSON.parse(document.getElementById("skipdata").textContent);
+const MODELS = ['logistic','tree','bagging','random_forest','boosting'];
+const COL = {logistic:'var(--m1)',tree:'var(--m2)',bagging:'var(--m3)',random_forest:'var(--m4)',boosting:'var(--m5)'};
+const LCOL = {primary:'var(--m1)',second:'var(--m2)'};
+let L = 'en';
+try { if (localStorage.getItem('skipLang') === 'sv') L = 'sv'; } catch (e) {}
+
+const N = {
+ model:{logistic:['Logistic regression','Logistisk regression'],tree:['Classification tree','Klassificeringsträd'],bagging:['Bagging','Bagging'],random_forest:['Random forest','Random forest'],boosting:['Gradient boosting','Gradient boosting']},
+ short:{logistic:['Logistic','Logistisk'],tree:['Tree','Träd'],bagging:['Bagging','Bagging'],random_forest:['Forest','Random forest'],boosting:['Boosting','Boosting']},
+ reason:{trackdone:['Previous track finished','Förra låten spelades klart'],fwdbtn:['After a skip','Efter ett överhopp'],clickrow:['Selected by the listener','Vald av lyssnaren'],backbtn:['After going back','Efter bakåt'],other:['Other start reasons','Andra startorsaker']},
+ feat:{start_reason:['Start reason','Startorsak'],device:['Device','Enhet'],prior_plays_artist:['Earlier artist plays','Tidigare spelningar av artisten'],session_position:['Session position','Position i sessionen'],hour:['Hour of day','Timme på dygnet'],shuffle:['Shuffle mode','Blandat läge'],prior_plays_track:['Earlier track plays','Tidigare spelningar av låten'],'track history (first play, earlier plays)':['Track history, shuffled jointly','Låthistorik, blandad tillsammans'],weekday:['Weekday','Veckodag'],offline:['Offline mode','Offlineläge'],first_play_track:['First play of track','Första spelningen av låten'],gap_min:['Gap since previous play','Tid sedan förra spelningen']},
+ listener:{primary:['Primary listener','Huvudlyssnaren'],second:['Second listener','Den andra lyssnaren']}
+};
+const nm = (g,k) => N[g][k][L==='sv'?1:0];
+const fmt = (x,d=3) => x==null ? '–' : Number(x).toLocaleString(L==='sv'?'sv-SE':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const pct = (x,d=1) => fmt(x*100,d) + (L==='sv'?' %':'%');
+const T = {
+h1:['Predicting the <span>next skip</span>','Att förutsäga <span>nästa överhopp</span>'],
+by:['Vivian dos Santos Medina and Lisa Maxbauer · Advanced Machine Learning (DABN14), Lund University School of Economics and Management, 2026','Vivian dos Santos Medina och Lisa Maxbauer · Advanced Machine Learning (DABN14), Ekonomihögskolan vid Lunds universitet, 2026'],
+lede:['When a song starts, a streaming service already knows how you got there. The previous song finished, you pressed next, or you picked this one yourself. We used ten years of our own Spotify history to ask how far that information goes in predicting whether you will skip the song you are about to hear.','När en låt börjar vet streamingtjänsten redan hur du kom dit. Förra låten spelades klart, du tryckte på nästa, eller så valde du den själv. Vi använde tio år av vår egen Spotify-historik för att undersöka hur långt den informationen räcker för att förutsäga om du kommer att hoppa över låten du ska höra.'],
+repo:['Code on GitHub','Koden på GitHub'], pdf:['Read the report (PDF)','Läs rapporten (PDF)'],
+meterCap:['Share of tracks skipped by how the track started, primary listener, full history (112,073 plays).','Andel överhoppade låtar efter hur låten startade, huvudlyssnaren, hela historiken (112 073 spelningar).'],
+s1:['test AUC of the best model, a random forest (0.830)','test-AUC för bästa modellen, en random forest (0,830)'],
+s2:['AUC from how the track started, and nothing else','AUC enbart utifrån hur låten startade'],
+s3:['AUC on a second listener the models never saw','AUC på en andra lyssnare som modellerna aldrig sett'],
+s4:['music plays from May 2016 to September 2026','musikspelningar från maj 2016 till september 2026'],
+n1:['Data','Data'],n2:['Models','Modeller'],n3:['What matters','Vad som spelar roll'],n4:['Over time','Över tid'],n5:['Second listener','Andra lyssnaren'],n6:['Behind the scenes','Bakom kulisserna'],
+d_h:['Ten years of listening, split by time','Tio års lyssnande, uppdelat i tid'],
+d_p1:['Any Spotify user can request their extended streaming history from the privacy settings of their account. It arrives as JSON files with one record per play, saying when the play ended, how long it lasted, on which device, whether shuffle and offline mode were on, and why the track started and ended. We kept music only, removing podcasts, private sessions and duplicate records, which left 112,073 plays.','Alla Spotify-användare kan begära ut sin utökade lyssningshistorik via kontots sekretessinställningar. Den kommer som JSON-filer med en rad per spelning, som anger när spelningen slutade, hur länge den varade, på vilken enhet, om blandat läge och offlineläge var på, och varför låten startade och slutade. Vi behöll bara musik och tog bort poddar, privata sessioner och dubbletter, vilket lämnade 112 073 spelningar.'],
+d_p2:['A skip is a play that ended because the listener pressed next. By that definition 25.0% of all plays were skips. Every feature had to be known when the track starts, so the playing time, the end reason and Spotify’s own skipped flag were never used as predictors.','Ett överhopp är en spelning som slutade för att lyssnaren tryckte på nästa. Med den definitionen var 25,0 % av alla spelningar överhopp. Varje förklaringsvariabel måste vara känd när låten startar, så speltiden, orsaken till att låten slutade och Spotifys egen skipped-flagga användes aldrig som prediktorer.'],
+d_p3:['Eleven features describe the moment a track starts. Plays are grouped into sessions that end after more than 60 seconds of silence, following Brost et al. (2019), which gives 4,947 sessions with a median of 13 plays.','Elva förklaringsvariabler beskriver ögonblicket när en låt startar. Spelningarna delas in i sessioner som bryts efter mer än 60 sekunders tystnad, enligt Brost m.fl. (2019), vilket ger 4 947 sessioner med en median på 13 spelningar.'],
+d_h3:['Train on the past, test on the future','Träna på det förflutna, testa på framtiden'],
+d_cap:['On wide screens, width is proportional to the number of plays. The second listener’s history was kept aside for an external test only.','På breda skärmar är bredden proportionell mot antalet spelningar. Den andra lyssnarens historik hölls helt utanför och användes bara för ett externt test.'],
+d_p4:['We split by time rather than at random, so a model never learns from plays that come after the ones it predicts. The choice mattered, because skipping became rarer over the years, from 28–34% a year in 2018–2021 to 14–17% from 2023 onward. The models were tested on a calmer listener than the one they learned from.','Vi delade upp data efter tid och inte slumpmässigt, så att en modell aldrig lär sig av spelningar som kommer efter dem den ska förutsäga. Valet spelade roll, eftersom överhoppen blev ovanligare med åren, från 28–34 % per år 2018–2021 till 14–17 % från 2023 och framåt. Modellerna testades alltså på en lugnare lyssnare än den de lärde sig av.'],
+d_priv:['No raw listening data is published. The repository holds the code and aggregated results only, and every chart on this page is drawn from those summaries. To run the pipeline, request your own export from Spotify.','Inga rådata om lyssnande publiceras. Repot innehåller bara kod och aggregerade resultat, och varje diagram på sidan bygger på de sammanställningarna. För att köra koden kan du begära ut din egen historik från Spotify.'],
+m_h:['Five models, almost the same answer','Fem modeller, nästan samma svar'],
+m_p1:['We compared logistic regression and a single pruned classification tree with three tree ensembles, namely bagging, a random forest and gradient boosting. Settings were chosen on 2024, and each model was tested once on the 15,900 plays from January 2025 to September 2026. We report AUC, the chance that a randomly chosen skipped play gets a higher predicted risk than a randomly chosen play that was not skipped. Only 15% of test plays were skips, so accuracy would mostly reward always guessing “no skip”.','Vi jämförde logistisk regression och ett enskilt beskuret klassificeringsträd med tre trädensembler, nämligen bagging, en random forest och gradient boosting. Inställningarna valdes på 2024, och varje modell testades en gång på de 15 900 spelningarna från januari 2025 till september 2026. Vi redovisar AUC, sannolikheten att en slumpvis vald överhoppad spelning får högre förutsagd risk än en slumpvis vald spelning som inte hoppades över. Bara 15 % av testspelningarna var överhopp, så träffsäkerhet skulle mest belöna att alltid gissa ”inget överhopp”.'],
+m_rocCap:['ROC curves on the 15,900 test plays. Click a model to highlight it, and click it again to see all five. Hover to read the curves.','ROC-kurvor på de 15 900 testspelningarna. Klicka på en modell för att markera den och klicka igen för att se alla fem. Hovra för att läsa av kurvorna.'],
+m_aucCap:['Test AUC with 95% intervals from resampling whole sessions. The dashed line is a one-feature rule that only looks at how the track started.','Test-AUC med 95 % intervall från omsampling av hela sessioner. Den streckade linjen är en regel med en enda variabel som bara tittar på hur låten startade.'],
+m_p2:['All five models landed between 0.823 and 0.830. The one-feature rule already reaches 0.77, so the ten other features add about 0.06.','Alla fem modellerna hamnade mellan 0,823 och 0,830. Regeln med en variabel når redan 0,77, så de tio andra variablerna lägger till ungefär 0,06.'],
+m_h3:['Is the best model really better?','Är den bästa modellen verkligen bättre?'],
+m_p3:['The models were scored on the same plays, so we compared them pair by pair over 2,000 resampled sets of test sessions and adjusted the p-values for the ten comparisons with Holm’s method. Three gaps held up. The random forest beat bagging and the single tree, and logistic regression beat the tree. No ensemble significantly beat logistic regression.','Modellerna bedömdes på samma spelningar, så vi jämförde dem parvis över 2 000 omsamplade uppsättningar av testsessioner och justerade p-värdena för de tio jämförelserna med Holms metod. Tre skillnader höll. Random forest slog bagging och det enskilda trädet, och logistisk regression slog trädet. Ingen ensemble var signifikant bättre än logistisk regression.'],
+m_pairCap:['Difference in test AUC with 95% interval and Holm-adjusted p-value. Filled dots are significant at 0.05.','Skillnad i test-AUC med 95 % intervall och Holm-justerat p-värde. Fyllda punkter är signifikanta på 0,05-nivån.'],
+f_h:['How the track started does most of the work','Hur låten startade gör det mesta av jobbet'],
+f_p1:['Permutation importance shuffles one feature in the test data and measures how much AUC drops. Start reason dominates in all three ensembles, followed by the device. In the random forest, shuffling start reason cost 0.196 and shuffling device cost 0.049.','Permutationsvikt blandar om en variabel i testdata och mäter hur mycket AUC sjunker. Startorsaken dominerar i alla tre ensemblerna, följd av enheten. I random forest kostade en omblandning av startorsaken 0,196 och av enheten 0,049.'],
+f_p2:['The single tree tells the same story. Its first split separates plays that follow a skip (66.9% skipped) from all others (12.7%).','Det enskilda trädet berättar samma sak. Dess första uppdelning skiljer spelningar som följer på ett överhopp (66,9 % överhoppade) från alla andra (12,7 %).'],
+f_cap:['Drop in test AUC when one feature is shuffled, mean of ten permutations.','Minskning av test-AUC när en variabel blandas om, medelvärde av tio permutationer.'],
+f_h3:['The moment is easy to read, the song is not','Ögonblicket är lätt att läsa av, låten är det inte'],
+f_p3:['Knowing that the listener just pressed next flags a risky moment, since 59.0% of those tracks were skipped too. Among tracks that started the same way, though, the models could barely tell which one would be skipped. Within-group AUC was 0.54–0.60 after a skip and 0.65–0.67 after a finished track.','Att veta att lyssnaren just tryckte på nästa pekar ut ett riskabelt ögonblick, eftersom 59,0 % av de låtarna också hoppades över. Bland låtar som startade på samma sätt kunde modellerna däremot knappt avgöra vilken som skulle hoppas över. AUC inom grupperna var 0,54–0,60 efter ett överhopp och 0,65–0,67 efter en färdigspelad låt.'],
+f_wCap:['AUC within each start-reason group on the test plays. The grey band spans the five models, the dot marks the random forest, and the dashed line is chance (0.5).','AUC inom varje grupp av startorsak på testspelningarna. Det grå fältet täcker de fem modellerna, punkten visar random forest och den streckade linjen är slumpnivån (0,5).'],
+t_h:['No clear decline across 21 months','Ingen tydlig försämring under 21 månader'],
+t_p1:['Monthly AUC ranged from 0.71 to 0.89, and the five models moved together (correlations of 0.95–0.99). With only 14–61 sessions a month, each estimate is noisy. In November 2025 the forest scored 0.73 with a 95% interval of [0.56, 0.83]. There was no clear downward trend.','AUC per månad varierade mellan 0,71 och 0,89, och de fem modellerna följde varandra (korrelationer på 0,95–0,99). Med bara 14–61 sessioner per månad är varje skattning osäker. I november 2025 fick random forest 0,73 med ett 95 % intervall på [0,56, 0,83]. Det fanns ingen tydlig nedåtgående trend.'],
+t_cap:['Test AUC by calendar month. Click a model to highlight it, and click it again to see all five. Hover for the number of plays and the skip rate that month.','Test-AUC per kalendermånad. Klicka på en modell för att markera den och klicka igen för att se alla fem. Hovra för antal spelningar och andel överhopp den månaden.'],
+t_h3:['How much history do you need?','Hur mycket historik behövs?'],
+t_p2:['Holding the test period fixed, we retrained gradient boosting on shorter windows that all end in December 2023. Three months of history gave an AUC of 0.771, one year 0.809 and two years 0.820. The full history of 87,752 plays reached 0.828.','Med testperioden fast tränade vi om gradient boosting på kortare fönster som alla slutar i december 2023. Tre månaders historik gav AUC 0,771, ett år 0,809 och två år 0,820. Hela historiken på 87 752 spelningar nådde 0,828.'],
+t_p3:['Going from two to four years added 0.007, and the rest of the history only 0.001. For this listener, two years were enough to get close.','Från två till fyra år tillkom 0,007, och resten av historiken bara 0,001. För den här lyssnaren räckte två år för att komma nära.'],
+t_lcCap:['Gradient boosting test AUC by length of the training window, with 95% intervals.','Test-AUC för gradient boosting efter träningsfönstrets längd, med 95 % intervall.'],
+x_h:['Tested on someone else','Testat på någon annan'],
+x_p1:['The second author’s history, 14,408 plays in 1,058 sessions, was never used for training or tuning. We applied the fitted models to it unchanged.','Den andra författarens historik, 14 408 spelningar i 1 058 sessioner, användes aldrig för träning eller justering. Vi tillämpade de färdiga modellerna på den utan ändringar.'],
+x_cap:['Test AUC for each listener, with 95% intervals. The bottom row is the start-reason rule.','Test-AUC för varje lyssnare, med 95 % intervall. Nedersta raden är regeln som bara använder startorsaken.'],
+x_p2:['AUC was even higher, 0.869–0.876, and the reason is telling. The second listener skipped 82.0% of tracks reached after a skip and only 0.7% of tracks they picked themselves, so the start-reason rule alone scored 0.875. Within the two largest groups, AUC was 0.46–0.51, no better than chance.','AUC blev ännu högre, 0,869–0,876, och förklaringen är talande. Den andra lyssnaren hoppade över 82,0 % av låtarna som kom efter ett överhopp och bara 0,7 % av låtarna hen valde själv, så regeln med enbart startorsaken fick 0,875. Inom de två största grupperna låg AUC på 0,46–0,51, inte bättre än slumpen.'],
+x_p3:['All of these plays were classified as phone playback, so the device, the second most useful feature for the primary listener, carried no information. The ranking of the models changed too. The single tree came first, and only the forest’s lead over logistic regression was significant (0.005, adjusted p = 0.020).','Alla dessa spelningar klassades som uppspelning på mobil, så enheten, den näst mest användbara variabeln för huvudlyssnaren, gav ingen information. Modellernas rangordning ändrades också. Det enskilda trädet kom först, och bara försprånget för random forest före logistisk regression var signifikant (0,005, justerat p = 0,020).'],
+x_h3:['The ranking travelled, the probabilities did not','Rangordningen höll, sannolikheterna gjorde det inte'],
+x_p4:['A good AUC means the models put risky plays above safe ones. It says nothing about whether a predicted 30% really means 30%. For the primary listener’s test period the models slightly overestimated the risk, predicting 16.6–17.5% skips on average against 15.0% observed. For the second listener they underestimated it, predicting 32.9–33.5% against 37.2%, and the shortfall sits among the riskiest plays.','Ett bra AUC betyder att modellerna placerar riskabla spelningar över säkra. Det säger inget om huruvida förutsagda 30 % verkligen betyder 30 %. För huvudlyssnarens testperiod överskattade modellerna risken något och förutsade i genomsnitt 16,6–17,5 % överhopp mot observerade 15,0 %. För den andra lyssnaren underskattade de den, 32,9–33,5 % mot 37,2 %, och underskattningen finns bland de mest riskabla spelningarna.'],
+x_calCap:['Plays are sorted by predicted risk into ten groups of equal size. Points on the diagonal would be perfectly calibrated.','Spelningarna sorteras efter förutsagd risk i tio lika stora grupper. Punkter på diagonalen vore perfekt kalibrerade.'],
+e_h:['Behind the scenes','Bakom kulisserna'],
+e_p0:['A few things that did not fit in the written report, or only appear there briefly.','Några saker som inte fick plats i den skrivna rapporten, eller bara nämns kort där.'],
+e_h1:['Extension: remembering what you skipped before','Utvidgning: att minnas vad du hoppat över tidigare'],
+e_p1:['For the primary listener only, we added how often each track and each artist had been skipped before. Rare tracks would get extreme rates from one or two plays, so each rate is pulled toward the overall training skip rate with a weight of A = 5 plays. Test AUC rose by 0.017–0.023 for every model, with all intervals above zero. The rates update after every test play while the models stay fixed, so this is a one-step-ahead evaluation.','Bara för huvudlyssnaren lade vi till hur ofta varje låt och varje artist hade hoppats över tidigare. Ovanliga låtar skulle få extrema andelar utifrån en eller två spelningar, så varje andel dras mot den totala andelen överhopp i träningsdata med vikten A = 5 spelningar. Test-AUC ökade med 0,017–0,023 för alla modeller, och alla intervall låg över noll. Andelarna uppdateras efter varje testspelning medan modellerna är fasta, så detta är en utvärdering ett steg framåt.'],
+e_cap:['Test AUC without (open) and with (filled) the skip-history rates, with the 95% interval of the gain.','Test-AUC utan (ofylld) och med (fylld) andelarna för tidigare överhopp, med 95 % intervall för vinsten.'],
+e_h2:['Not in the report: does the weight A matter?','Inte i rapporten: spelar vikten A någon roll?'],
+e_p2:['The report uses a weight of five plays. As a check, we refitted the extended models with A = 1 and A = 20 on the 2024 validation year, keeping everything else equal. The largest change against A = 5 was 0.006, for the classification tree at A = 20, and every model stayed well above its version without skip history. The gain does not hinge on that choice.','Rapporten använder vikten fem spelningar. Som kontroll skattade vi om de utvidgade modellerna med A = 1 och A = 20 på valideringsåret 2024, med allt annat oförändrat. Den största förändringen jämfört med A = 5 var 0,006, för klassificeringsträdet vid A = 20, och alla modeller låg kvar klart över sin version utan överhoppshistorik. Vinsten hänger alltså inte på det valet.'],
+e_aCap:['Validation AUC (2024) of the extended models by shrinkage weight A, and of the models without skip history.','Validerings-AUC (2024) för de utvidgade modellerna efter krympningsvikten A, och för modellerna utan överhoppshistorik.'],
+e_h3:['What we would try next','Vad vi skulle testa härnäst'],
+e_n1:['<b>Musical features.</b> Genre, tempo or energy might separate songs that start in the same context, which is exactly where our models struggled.','<b>Musikaliska egenskaper.</b> Genre, tempo eller energi skulle kunna skilja låtar som startar i samma sammanhang, precis där våra modeller hade svårt.'],
+e_n2:['<b>More listeners.</b> The skip-history extension was only evaluated on the primary listener. It can be built from any listener’s own past plays.','<b>Fler lyssnare.</b> Utvidgningen med överhoppshistorik utvärderades bara på huvudlyssnaren. Den kan byggas från vilken lyssnares egna tidigare spelningar som helst.'],
+e_n3:['<b>Calibration per listener.</b> The ranking transferred but the probability level did not, which matters as soon as a decision uses a fixed threshold.','<b>Kalibrering per lyssnare.</b> Rangordningen höll men sannolikhetsnivån gjorde det inte, vilket spelar roll så fort ett beslut bygger på en fast tröskel.'],
+e_h4:['Run it on your own history','Kör det på din egen historik'],
+e_p4:['The repository contains the whole pipeline, from cleaning the JSON export to every table and figure in the report. Request your extended streaming history from Spotify, place the files where the README says, and run the scripts in order. Your own results will differ, which is part of the point.','Repot innehåller hela flödet, från rensning av JSON-exporten till varje tabell och figur i rapporten. Begär ut din utökade lyssningshistorik från Spotify, lägg filerna där README anger och kör skripten i ordning. Dina resultat kommer att bli annorlunda, och det är en del av poängen.'],
+foot:['Vivian dos Santos Medina and Lisa Maxbauer, 2026. Built with Python and scikit-learn. All charts show aggregated results only.','Vivian dos Santos Medina och Lisa Maxbauer, 2026. Byggt med Python och scikit-learn. Alla diagram visar enbart aggregerade resultat.']
+};
+const tt = k => T[k][L==='sv'?1:0];
+const $ = id => document.getElementById(id);
+const sel = {roc:null, mon:null, imp:'random_forest', cal:'random_forest'};
+const OPT = {roc:true, mon:true};  // these pickers can be cleared to show every model
+
+function pickers(id, list, key, label, colorOf, redraw){
+  $(id).innerHTML = list.map(m => `<button data-k="${m}" aria-pressed="${sel[key]===m}">${colorOf?`<i class="sw" style="background:${colorOf(m)}"></i>`:''}${label(m)}</button>`).join('');
+  $(id).onclick = e => { const b = e.target.closest('button'); if(!b) return; sel[key] = (OPT[key] && sel[key]===b.dataset.k) ? null : b.dataset.k; pickers(id, list, key, label, colorOf, redraw); redraw(); };
+}
+function scale(id, lo, hi, ticks, d=2){ $(id).innerHTML = `<span></span><div>${ticks.map(t=>`<span style="left:${(t-lo)/(hi-lo)*100}%">${fmt(t,d)}</span>`).join('')}</div><span></span>`; }
+const X = (v,lo,hi) => Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+
+/* hero meters */
+function meters(){
+  const m = [['fwdbtn',0.661],['trackdone',0.120],['clickrow',0.049]];
+  $('meters').innerHTML = m.map(([k,v]) => `<div class="mt"><div class="lab">${nm('reason',k)}</div><div class="track"><i data-w="${v*100}"></i></div><b>${pct(v)}</b></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.track i').forEach(i=>i.style.width=i.dataset.w+'%')));
+}
+/* data split */
+function split(){
+  const s = [['train','May 2016 – Dec 2023','maj 2016 – dec 2023',87752,0.276,'#1b5e3a',['Training','Träning']],
+             ['val','2024','2024',8421,0.171,'#127a3d',['Validation','Validering']],
+             ['test','Jan 2025 – Sep 2026','jan 2025 – sep 2026',15900,0.150,'#0e9c4a',['Test','Test']]];
+  const tot = s.reduce((a,r)=>a+r[3],0);
+  $('split').innerHTML = s.map(r => `<div style="flex:${r[3]/tot} 1 0;background:${r[5]};min-width:${r[0]==='train'?0:118}px"><b>${r[6][L==='sv'?1:0]}</b><small>${L==='sv'?r[2]:r[1]}</small><small>${fmt(r[3],0)} ${L==='sv'?'spelningar':'plays'} · ${pct(r[4])} ${L==='sv'?'överhopp':'skipped'}</small></div>`).join('')
+   + `<div style="flex:0 0 auto;width:clamp(110px,18%,200px);background:#535353"><b>${L==='sv'?'Andra lyssnaren':'Second listener'}</b><small>${L==='sv'?'mar 2020 – nov 2026':'Mar 2020 – Nov 2026'}</small><small>${fmt(14408,0)} ${L==='sv'?'spelningar':'plays'} · ${pct(0.372)} ${L==='sv'?'överhopp':'skipped'}</small></div>`;
+  const f = ['hour','weekday','shuffle','offline','device','start_reason','first_play_track','prior_plays_track','prior_plays_artist','session_position','gap_min'];
+  $('feats').innerHTML = f.map(k=>`<span>${nm('feat',k)}</span>`).join('');
+}
+/* svg helpers */
+function setupFig(id, draw){ const f=$(id), s=f.querySelector('svg'); const ro=new ResizeObserver(()=>draw(f,s,f.clientWidth,f.clientHeight)); ro.observe(f); return ()=>draw(f,s,f.clientWidth,f.clientHeight); }
+function tip(f, html, x, y){ const t=f.querySelector('.tip'); if(html==null){t.style.display='none';return;} t.innerHTML=html; t.style.display='block'; const w=t.offsetWidth; t.style.left=Math.min(Math.max(0,x+14), f.clientWidth-w)+'px'; t.style.top=Math.max(0,y-10)+'px'; }
+const rowsTip = (title, rows) => `<b>${title}</b>` + rows.map(([a,b,c])=>`<div class="r"><span>${c?`<i class="sw" style="display:inline-block;background:${c};margin-right:6px"></i>`:''}${a}</span><span>${b}</span></div>`).join('');
+
+/* ROC */
+const drawRoc = setupFig('figRoc', (f,s,W,H) => {
+  const p={l:52,r:12,t:10,b:40}, w=W-p.l-p.r, h=H-p.t-p.b, g=D.grid, R=D.primary.roc;
+  const x=v=>p.l+v*w, y=v=>p.t+(1-v)*h;
+  let o=''; [0,.2,.4,.6,.8,1].forEach(v=>{o+=`<line class="gl" x1="${x(0)}" x2="${x(1)}" y1="${y(v)}" y2="${y(v)}"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end">${fmt(v,1)}</text><text x="${x(v)}" y="${H-p.b+18}" text-anchor="middle">${fmt(v,1)}</text>`;});
+  o+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="var(--off)" stroke-dasharray="4 4"/>`;
+  o+=`<text x="${p.l+w/2}" y="${H-4}" text-anchor="middle">${L==='sv'?'Andel falsklarm':'False positive rate'}</text><text transform="translate(12 ${p.t+h/2}) rotate(-90)" text-anchor="middle">${L==='sv'?'Andel hittade överhopp':'True positive rate'}</text>`;
+  const path=m=>'M'+g.map((v,i)=>`${x(v).toFixed(1)},${y(R[m][i]).toFixed(1)}`).join('L');
+  if(sel.roc){ MODELS.filter(m=>m!==sel.roc).forEach(m=>o+=`<path d="${path(m)}" fill="none" stroke="var(--off)" stroke-width="1.5"/>`); o+=`<path d="${path(sel.roc)}" fill="none" stroke="${COL[sel.roc]}" stroke-width="2.5"/>`; }
+  else MODELS.forEach(m=>o+=`<path d="${path(m)}" fill="none" stroke="${COL[m]}" stroke-width="2"/>`);
+  o+=`<line id="rocX" y1="${p.t}" y2="${p.t+h}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/><rect x="${p.l}" y="${p.t}" width="${w}" height="${h}" fill="transparent" id="rocHit"/>`;
+  s.innerHTML=o;
+  const hit=s.querySelector('#rocHit'), cx=s.querySelector('#rocX');
+  hit.onpointermove=e=>{const r=s.getBoundingClientRect(); const v=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left-p.l)/w))*100); cx.setAttribute('x1',x(g[v]));cx.setAttribute('x2',x(g[v]));cx.setAttribute('visibility','visible');
+    tip(f, rowsTip(`${L==='sv'?'Falsklarm':'False positive rate'} ${fmt(g[v],2)}`, MODELS.map(m=>[nm('short',m), fmt(R[m][v],2), COL[m]])), e.clientX-r.left, e.clientY-r.top);};
+  hit.onpointerleave=()=>{cx.setAttribute('visibility','hidden');tip(f,null);};
+});
+/* AUC rows */
+function aucRows(){
+  const lo=.74, hi=.86, M=D.metrics.primary; scale('aucScale',lo,hi,[.75,.8,.85]);
+  $('aucRows').innerHTML = MODELS.map(m=>{const r=M[m];return `<div class="row" title="${nm('model',m)}: ${fmt(r.auc)} [${fmt(r.auc_lo)}, ${fmt(r.auc_hi)}]"><span class="nm">${nm('model',m)}</span><div class="plot" style="color:${COL[m]}"><i class="ref" style="left:${X(D.benchmark.primary,lo,hi)}%"></i><i class="ci" style="left:${X(r.auc_lo,lo,hi)}%;width:${X(r.auc_hi,lo,hi)-X(r.auc_lo,lo,hi)}%"></i><i class="pt" style="left:${X(r.auc,lo,hi)}%"></i></div><span class="vl">${fmt(r.auc)}</span></div>`}).join('')
+   + `<div class="row"><span class="nm muted">${L==='sv'?'Bara startorsak':'Start reason only'}</span><div class="plot"></div><span class="vl muted">${fmt(D.benchmark.primary,2)}</span></div>`;
+}
+/* pairs */
+function pairs(){
+  const lo=-.012, hi=.014; scale('pairScale',lo,hi,[-.01,0,.01]);
+  $('pairLeg').innerHTML=`<span><i class="sw" style="background:var(--accent)"></i>${L==='sv'?'signifikant':'significant'}</span><span><i class="sw" style="border:2px solid var(--muted)"></i>${L==='sv'?'inte signifikant':'not significant'}</span>`;
+  $('pairRows').innerHTML = D.pairs.map(q0=>{const q=q0.a==='tree'?{a:q0.b,b:q0.a,diff:-q0.diff,lo:-q0.hi,hi:-q0.lo,p:q0.p}:q0;const sig=q.p<0.05;return `<div class="row"><span class="nm">${nm('short',q.a)} − ${nm('short',q.b).toLowerCase()}</span><div class="plot" style="color:${sig?'var(--accent)':'var(--muted)'}"><i class="ref" style="left:${X(0,lo,hi)}%"></i><i class="ci" style="left:${X(q.lo,lo,hi)}%;width:${X(q.hi,lo,hi)-X(q.lo,lo,hi)}%"></i><i class="pt ${sig?'':'open'}" style="left:${X(q.diff,lo,hi)}%"></i></div><span class="vl">${fmt(q.diff)} · p ${fmt(q.p)}</span></div>`}).join('');
+}
+/* importance */
+function imp(){
+  const rows=D.importance[sel.imp], hi=.21; scale('impScale',0,hi,[0,.1,.2],1);
+  $('impRows').innerHTML = rows.map(r=>`<div class="row"><span class="nm">${nm('feat',r.f)}</span><div class="plot"><i class="bar" style="width:${X(Math.max(0,r.v),0,hi)}%;${r.v<=0?'display:none':''}"></i></div><span class="vl">${fmt(r.v)}</span></div>`).join('');
+}
+/* within start reason */
+function within(){
+  const lo=.4, hi=.75; scale('wScale',lo,hi,[.4,.5,.6,.7],1);
+  $('wLeg').innerHTML=`<span><i class="sw" style="background:var(--off);border-radius:3px"></i>${L==='sv'?'alla fem modeller':'all five models'}</span><span><i class="sw" style="background:var(--m4)"></i>Random forest</span>`;
+  const order=['trackdone','fwdbtn','clickrow','other','backbtn'];
+  $('wRows').innerHTML = order.map(k=>D.within.find(w=>w.reason===k)).map(w=>{const v=MODELS.map(m=>w[m]), a=Math.min(...v), b=Math.max(...v);
+    return `<div class="row"><span class="nm">${nm('reason',w.reason)}<br><small class="muted">${fmt(w.plays,0)} ${L==='sv'?'spelningar':'plays'} · ${pct(w.skip)}</small></span><div class="plot" style="color:var(--m4)"><i class="ref" style="left:${X(.5,lo,hi)}%"></i><i class="rng" style="left:${X(a,lo,hi)}%;width:${X(b,lo,hi)-X(a,lo,hi)}%"></i><i class="pt" style="left:${X(w.random_forest,lo,hi)}%"></i></div><span class="vl">${fmt(a,2)}–${fmt(b,2)}</span></div>`}).join('');
+}
+/* monthly */
+const drawMon = setupFig('figMon', (f,s,W,H) => {
+  const p={l:44,r:12,t:10,b:34}, w=W-p.l-p.r, h=H-p.t-p.b, M=D.months, n=M.length, lo=.68, hi=.92;
+  const x=i=>p.l+i/(n-1)*w, y=v=>p.t+(hi-v)/(hi-lo)*h;
+  const mon = s2 => { const [yy,mm]=s2.split('-'); return new Date(+yy,+mm-1,1).toLocaleDateString(L==='sv'?'sv-SE':'en-US',{month:'short',year:W<520?'2-digit':'numeric'}); };
+  let o=''; [.7,.75,.8,.85,.9].forEach(v=>o+=`<line class="gl" x1="${p.l}" x2="${p.l+w}" y1="${y(v)}" y2="${y(v)}"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end">${fmt(v,2)}</text>`);
+  M.forEach((m,i)=>{ if(i%(W<520?6:3)===0) o+=`<text x="${x(i)}" y="${H-p.b+20}" text-anchor="middle">${mon(m.month)}</text>`; });
+  const path=k=>'M'+M.map((m,i)=>`${x(i).toFixed(1)},${y(m[k]).toFixed(1)}`).join('L');
+  if(sel.mon){ MODELS.filter(m=>m!==sel.mon).forEach(m=>o+=`<path d="${path(m)}" fill="none" stroke="var(--off)" stroke-width="1.5"/>`);
+    o+=`<path d="${path(sel.mon)}" fill="none" stroke="${COL[sel.mon]}" stroke-width="2.5"/>`;
+    o+=M.map((m,i)=>`<circle cx="${x(i)}" cy="${y(m[sel.mon])}" r="4" fill="${COL[sel.mon]}" stroke="var(--card)" stroke-width="2"/>`).join(''); }
+  else MODELS.forEach(m=>o+=`<path d="${path(m)}" fill="none" stroke="${COL[m]}" stroke-width="2"/>`);
+  o+=`<line id="mX" y1="${p.t}" y2="${p.t+h}" stroke="var(--muted)" visibility="hidden"/><rect id="mHit" x="${p.l-8}" y="${p.t}" width="${w+16}" height="${h}" fill="transparent"/>`;
+  s.innerHTML=o;
+  const hit=s.querySelector('#mHit'), cx=s.querySelector('#mX');
+  hit.onpointermove=e=>{const r=s.getBoundingClientRect(); const i=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left-p.l)/w))*(n-1)), m=M[i]; cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
+    tip(f, rowsTip(mon(m.month), [[L==='sv'?'Spelningar':'Plays',fmt(m.plays,0)],[L==='sv'?'Överhopp':'Skipped',pct(m.skip)]].concat(MODELS.map(k=>[nm('short',k),fmt(m[k],3),COL[k]]))), e.clientX-r.left, e.clientY-r.top);};
+  hit.onpointerleave=()=>{cx.setAttribute('visibility','hidden');tip(f,null);};
+});
+/* learning curve */
+const drawLc = setupFig('figLc', (f,s,W,H) => {
+  const p={l:44,r:12,t:10,b:44}, w=W-p.l-p.r, h=H-p.t-p.b, C=D.learning, n=C.length, lo=.74, hi=.86;
+  const x=i=>p.l+(i+.5)/n*w, y=v=>p.t+(hi-v)/(hi-lo)*h;
+  const lab=c=> c.months==='all' ? (L==='sv'?'Allt':'All') : (+c.months<12 ? `${c.months} ${L==='sv'?'mån':'mo'}` : `${c.months/12} ${L==='sv'?'år':(c.months==='12'?'yr':'yrs')}`);
+  let o=''; [.75,.8,.85].forEach(v=>o+=`<line class="gl" x1="${p.l}" x2="${p.l+w}" y1="${y(v)}" y2="${y(v)}"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end">${fmt(v,2)}</text>`);
+  C.forEach((c,i)=>{o+=`<text x="${x(i)}" y="${H-p.b+18}" text-anchor="middle">${lab(c)}</text><line x1="${x(i)}" x2="${x(i)}" y1="${y(c.lo)}" y2="${y(c.hi)}" stroke="var(--m5)" stroke-width="2" opacity=".55"/><circle cx="${x(i)}" cy="${y(c.auc)}" r="6" fill="var(--m5)" stroke="var(--card)" stroke-width="2"/><rect x="${x(i)-w/n/2}" y="${p.t}" width="${w/n}" height="${h}" fill="transparent" data-i="${i}"/>`;});
+  o+=`<text x="${p.l+w/2}" y="${H-4}" text-anchor="middle">${L==='sv'?'Träningsfönster, slutar dec 2023':'Training window, ending Dec 2023'}</text>`;
+  s.innerHTML=o;
+  s.querySelectorAll('rect[data-i]').forEach(r=>{r.onpointermove=e=>{const c=C[+r.dataset.i], b=s.getBoundingClientRect(); tip(f, rowsTip(lab(c), [['AUC',fmt(c.auc)],['95 %',`[${fmt(c.lo)}, ${fmt(c.hi)}]`],[L==='sv'?'Träningsspelningar':'Training plays',fmt(c.plays,0)]]), e.clientX-b.left, e.clientY-b.top);}; r.onpointerleave=()=>tip(f,null);});
+});
+/* transfer rows */
+function transfer(){
+  const lo=.74, hi=.9; scale('xScale',lo,hi,[.75,.8,.85,.9]);
+  $('xLeg').innerHTML=['primary','second'].map(k=>`<span><i class="sw" style="background:${LCOL[k]}"></i>${nm('listener',k)}</span>`).join('');
+  const one=(k,v,a,b)=>`${a!=null?`<i class="ci" style="color:${LCOL[k]};left:${X(a,lo,hi)}%;width:${X(b,lo,hi)-X(a,lo,hi)}%"></i>`:''}<i class="pt" style="color:${LCOL[k]};left:${X(v,lo,hi)}%"></i>`;
+  $('xRows').innerHTML = MODELS.map(m=>{const P=D.metrics.primary[m], S=D.metrics.second[m]; return `<div class="row"><span class="nm">${nm('model',m)}</span><div class="plot">${one('primary',P.auc,P.auc_lo,P.auc_hi)}${one('second',S.auc,S.auc_lo,S.auc_hi)}</div><span class="vl">${fmt(P.auc)} · ${fmt(S.auc)}</span></div>`}).join('')
+   + `<div class="row"><span class="nm muted">${L==='sv'?'Bara startorsak':'Start reason only'}</span><div class="plot">${one('primary',D.benchmark.primary)}${one('second',D.benchmark.second)}</div><span class="vl">${fmt(D.benchmark.primary,2)} · ${fmt(D.benchmark.second)}</span></div>`;
+}
+/* calibration */
+const drawCal = setupFig('figCal', (f,s,W,H) => {
+  const p={l:62,r:14,t:10,b:40}, w=W-p.l-p.r, h=H-p.t-p.b, mx=.9;
+  const x=v=>p.l+v/mx*w, y=v=>p.t+(1-v/mx)*h;
+  $('calLeg').innerHTML=['primary','second'].map(k=>`<span><i class="sw" style="background:${LCOL[k]}"></i>${nm('listener',k)}</span>`).join('');
+  let o=''; [0,.2,.4,.6,.8].forEach(v=>o+=`<line class="gl" x1="${x(0)}" x2="${x(mx)}" y1="${y(v)}" y2="${y(v)}"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end">${pct(v,0)}</text><text x="${x(v)}" y="${H-p.b+18}" text-anchor="middle">${pct(v,0)}</text>`);
+  o+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(mx)}" y2="${y(mx)}" stroke="var(--off)" stroke-dasharray="4 4"/>`;
+  o+=`<text x="${p.l+w/2}" y="${H-4}" text-anchor="middle">${L==='sv'?'Förutsagd andel överhopp':'Predicted skip rate'}</text><text transform="translate(12 ${p.t+h/2}) rotate(-90)" text-anchor="middle">${L==='sv'?'Observerad andel':'Observed skip rate'}</text>`;
+  ['primary','second'].forEach(k=>{const c=D[k].cal[sel.cal]; o+=`<path d="M${c.map(b=>`${x(b.pred).toFixed(1)},${y(b.obs).toFixed(1)}`).join('L')}" fill="none" stroke="${LCOL[k]}" stroke-width="2"/>`;
+    c.forEach((b,i)=>o+=`<circle cx="${x(b.pred)}" cy="${y(b.obs)}" r="5" fill="${LCOL[k]}" stroke="var(--card)" stroke-width="2"/><circle cx="${x(b.pred)}" cy="${y(b.obs)}" r="12" fill="transparent" data-k="${k}" data-i="${i}"/>`);});
+  s.innerHTML=o;
+  s.querySelectorAll('circle[data-k]').forEach(c=>{c.onpointermove=e=>{const b=D[c.dataset.k].cal[sel.cal][+c.dataset.i], r=s.getBoundingClientRect(); tip(f, rowsTip(nm('listener',c.dataset.k), [[L==='sv'?'Förutsagt':'Predicted',pct(b.pred)],[L==='sv'?'Observerat':'Observed',pct(b.obs)],[L==='sv'?'Spelningar':'Plays',fmt(b.n,0)]]), e.clientX-r.left, e.clientY-r.top);}; c.onpointerleave=()=>tip(f,null);});
+});
+/* extension */
+function ext(){
+  const lo=.8, hi=.87; scale('eScale',lo,hi,[.8,.82,.84,.86]);
+  $('eLeg').innerHTML=`<span><i class="sw" style="border:2px solid var(--accent)"></i>${L==='sv'?'utan':'without'}</span><span><i class="sw" style="background:var(--accent)"></i>${L==='sv'?'med överhoppshistorik':'with skip history'}</span>`;
+  $('eRows').innerHTML = D.extension.map(r=>`<div class="row"><span class="nm">${nm('model',r.model)}</span><div class="plot" style="color:var(--accent)"><i class="ci" style="left:${X(r.v1,lo,hi)}%;width:${X(r.v2,lo,hi)-X(r.v1,lo,hi)}%"></i><i class="pt open" style="left:${X(r.v1,lo,hi)}%"></i><i class="pt" style="left:${X(r.v2,lo,hi)}%"></i></div><span class="vl">+${fmt(r.v2-r.v1)} [${fmt(r.lo)}, ${fmt(r.hi)}]</span></div>`).join('');
+  const A=D.sensitivity_A;
+  $('aTab').innerHTML = `<thead><tr><th>${L==='sv'?'Modell':'Model'}</th><th>A = 1</th><th>A = 5</th><th>A = 20</th><th>${L==='sv'?'Utan historik':'No history'}</th></tr></thead><tbody>` + A.map(r=>`<tr><td>${nm('model',r.model)}</td><td>${fmt(r.A1)}</td><td><b>${fmt(r.A5)}</b></td><td>${fmt(r.A20)}</td><td class="muted">${fmt(r.none)}</td></tr>`).join('') + '</tbody>';
+}
+function render(){
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=tt(e.dataset.t));
+  document.querySelectorAll('[data-n]').forEach(e=>e.textContent=fmt(+e.dataset.n,2));
+  document.querySelectorAll('[data-int]').forEach(e=>e.textContent=fmt(+e.dataset.int,0));
+  $('bEN').setAttribute('aria-pressed',L==='en'); $('bSV').setAttribute('aria-pressed',L==='sv');
+  if(REPO_URL){$('lnkRepo').href=REPO_URL;$('lnkRepo').hidden=false;} if(PDF_URL){$('lnkPdf').href=PDF_URL;$('lnkPdf').hidden=false;}
+  meters(); split(); aucRows(); pairs(); imp(); within(); transfer(); ext();
+  pickers('pickRoc',MODELS,'roc',m=>nm('short',m),m=>COL[m],drawRoc);
+  pickers('pickMon',MODELS,'mon',m=>nm('short',m),m=>COL[m],drawMon);
+  pickers('pickImp',['random_forest','bagging','boosting'],'imp',m=>nm('model',m),null,imp);
+  pickers('pickCal',MODELS,'cal',m=>nm('short',m),null,drawCal);
+  drawRoc(); drawMon(); drawLc(); drawCal();
+}
+const setL = l => { L=l; try{localStorage.setItem('skipLang',l);}catch(e){} render(); };
+$('bEN').onclick=()=>setL('en'); $('bSV').onclick=()=>setL('sv');
+render();
+}
+</script>
+</body>
+</html>

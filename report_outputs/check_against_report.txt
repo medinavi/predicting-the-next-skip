@@ -1,0 +1,232 @@
+Numbers in the generated tables and figures compared with the report PDF (version 5, 230 checks, 0 differ).
+
+Table 1    shuffle on (%)                                             script=24.2                           report=24.2                           ok
+Table 1    offline on (%)                                             script=2.4                            report=2.4                            ok
+Table 1    phone (%)                                                  script=83.7                           report=83.7                           ok
+Table 1    first play of track (%)                                    script=20.1                           report=20.1                           ok
+Table 1    hour range                                                 script=0-23                           report=0-23                           ok
+Table 1    earlier track plays range                                  script=0-362                          report=0-362                          ok
+Table 1    earlier artist plays range                                 script=0-11,837                       report=0-11,837                       ok
+Table 1    session position range                                     script=1-416                          report=1-416                          ok
+Text 3.4   skip rate After a skip (%)                                 script=66.1                           report=66.1                           ok
+Text 3.4   skip rate Previous track finished (%)                      script=12.0                           report=12.0                           ok
+Text 3.4   skip rate Selected by the listener (%)                     script=4.9                            report=4.9                            ok
+Table 2    Training period                                            script=May 2016-Dec 2023              report=May 2016-Dec 2023              ok
+Table 2    Training plays                                             script=87,752                         report=87,752                         ok
+Table 2    Training skipped (%)                                       script=27.6                           report=27.6                           ok
+Table 2    Validation period                                          script=Jan 2024-Dec 2024              report=Jan 2024-Dec 2024              ok
+Table 2    Validation plays                                           script=8,421                          report=8,421                          ok
+Table 2    Validation skipped (%)                                     script=17.1                           report=17.1                           ok
+Table 2    Test period                                                script=Jan 2025-Sep 2026              report=Jan 2025-Sep 2026              ok
+Table 2    Test plays                                                 script=15,900                         report=15,900                         ok
+Table 2    Test skipped (%)                                           script=15.0                           report=15.0                           ok
+Table 2    External test period                                       script=Mar 2020-Nov 2026              report=Mar 2020-Nov 2026              ok
+Table 2    External test plays                                        script=14,408                         report=14,408                         ok
+Table 2    External test skipped (%)                                  script=37.2                           report=37.2                           ok
+Text 3.4   annual skip rate 2018-2021 (%)                             script=28-34                          report=28-34                          ok
+Text 3.4   annual skip rate 2023 onward (%)                           script=14-17                          report=14-17                          ok
+Table 4    fixed B                                                    script=500                            report=500                            ok
+Table 4    tree alpha                                                 script=0.000092                       report=0.000092                       ok
+Table 4    tree leaves                                                script=43                             report=43                             ok
+Table 4    bagging minimum leaf size                                  script=400                            report=400                            ok
+Table 4    random forest m                                            script=4                              report=4                              ok
+Table 4    random forest minimum leaf size                            script=200                            report=200                            ok
+Table 4    boosting B, lambda, d                                      script=220, 0.05, 4                   report=220, 0.05, 4                   ok
+Table 5    Logistic regression AUC                                    script=0.828                          report=0.828                          ok
+Table 5    Logistic regression AUC lower                              script=0.808                          report=0.808                          ok
+Table 5    Logistic regression AUC upper                              script=0.845                          report=0.845                          ok
+Table 5    Logistic regression log loss                               script=0.313                          report=0.313                          ok
+Table 5    Logistic regression accuracy (%)                           script=88.2                           report=88.2                           ok
+Table 5    Classification tree AUC                                    script=0.823                          report=0.823                          ok
+Table 5    Classification tree AUC lower                              script=0.801                          report=0.801                          ok
+Table 5    Classification tree AUC upper                              script=0.840                          report=0.840                          ok
+Table 5    Classification tree log loss                               script=0.317                          report=0.317                          ok
+Table 5    Classification tree accuracy (%)                           script=87.8                           report=87.8                           ok
+Table 5    Bagging AUC                                                script=0.825                          report=0.825                          ok
+Table 5    Bagging AUC lower                                          script=0.805                          report=0.805                          ok
+Table 5    Bagging AUC upper                                          script=0.843                          report=0.843                          ok
+Table 5    Bagging log loss                                           script=0.317                          report=0.317                          ok
+Table 5    Bagging accuracy (%)                                       script=87.8                           report=87.8                           ok
+Table 5    Random forest AUC                                          script=0.830                          report=0.830                          ok
+Table 5    Random forest AUC lower                                    script=0.810                          report=0.810                          ok
+Table 5    Random forest AUC upper                                    script=0.847                          report=0.847                          ok
+Table 5    Random forest log loss                                     script=0.311                          report=0.311                          ok
+Table 5    Random forest accuracy (%)                                 script=88.4                           report=88.4                           ok
+Table 5    Gradient boosting AUC                                      script=0.828                          report=0.828                          ok
+Table 5    Gradient boosting AUC lower                                script=0.808                          report=0.808                          ok
+Table 5    Gradient boosting AUC upper                                script=0.844                          report=0.844                          ok
+Table 5    Gradient boosting log loss                                 script=0.316                          report=0.316                          ok
+Table 5    Gradient boosting accuracy (%)                             script=87.8                           report=87.8                           ok
+Table 5    bold AUC / log loss / accuracy                             script=random_forest/random_forest/random_forest report=random_forest/random_forest/random_forest ok
+Table 5    always no skip accuracy (%)                                script=85.0                           report=85.0                           ok
+Table 5    test plays (caption)                                       script=15,900                         report=15,900                         ok
+Text 5.1   mean predicted skip probability (%)                        script=16.6-17.5                      report=16.6-17.5                      ok
+Text 5.1   accuracy gain over always-no-skip (pp)                     script=2.8-3.4                        report=2.8-3.4                        ok
+Figure 2   row order                                                  script=Start reason, Device, Earlier artist plays, Session position, Hour, Shuffle, Earlier track plays, Track history (joint), Weekday, Offline, First track play, Gap since previous play report=Start reason, Device, Earlier artist plays, Session position, Hour, Shuffle, Earlier track plays, Track history (joint), Weekday, Offline, First track play, Gap since previous play ok
+Figure 2   Start reason Gini share                                    script=83.5%                          report=83.5%                          ok
+Figure 2   Start reason test AUC decrease                             script=0.196                          report=0.196                          ok
+Figure 2   Device Gini share                                          script=4.4%                           report=4.4%                           ok
+Figure 2   Device test AUC decrease                                   script=0.049                          report=0.049                          ok
+Figure 2   Earlier artist plays Gini share                            script=2.2%                           report=2.2%                           ok
+Figure 2   Earlier artist plays test AUC decrease                     script=0.005                          report=0.005                          ok
+Figure 2   Session position Gini share                                script=3.5%                           report=3.5%                           ok
+Figure 2   Session position test AUC decrease                         script=0.004                          report=0.004                          ok
+Figure 2   Hour Gini share                                            script=0.9%                           report=0.9%                           ok
+Figure 2   Hour test AUC decrease                                     script=0.002                          report=0.002                          ok
+Figure 2   Shuffle Gini share                                         script=1.0%                           report=1.0%                           ok
+Figure 2   Shuffle test AUC decrease                                  script=0.002                          report=0.002                          ok
+Figure 2   Earlier track plays Gini share                             script=1.2%                           report=1.2%                           ok
+Figure 2   Earlier track plays test AUC decrease                      script=0.001                          report=0.001                          ok
+Figure 2   Track history (joint) Gini share                           script=—                              report=—                              ok
+Figure 2   Track history (joint) test AUC decrease                    script=0.001                          report=0.001                          ok
+Figure 2   Weekday Gini share                                         script=0.5%                           report=0.5%                           ok
+Figure 2   Weekday test AUC decrease                                  script=0.001                          report=0.001                          ok
+Figure 2   Offline Gini share                                         script=0.0%                           report=0.0%                           ok
+Figure 2   Offline test AUC decrease                                  script=0.0003                         report=0.0003                         ok
+Figure 2   First track play Gini share                                script=0.1%                           report=0.1%                           ok
+Figure 2   First track play test AUC decrease                         script=0.0002                         report=0.0002                         ok
+Figure 2   Gap since previous play Gini share                         script=2.8%                           report=2.8%                           ok
+Figure 2   Gap since previous play test AUC decrease                  script=-0.0001                        report=-0.0001                        ok
+Table 6    Previous track finished plays                              script=11,076                         report=11,076                         ok
+Table 6    Previous track finished skipped (%)                        script=7.4                            report=7.4                            ok
+Table 6    Previous track finished AUC range                          script=0.65-0.67                      report=0.65-0.67                      ok
+Table 6    After a skip plays                                         script=2,405                          report=2,405                          ok
+Table 6    After a skip skipped (%)                                   script=59.0                           report=59.0                           ok
+Table 6    After a skip AUC range                                     script=0.54-0.60                      report=0.54-0.60                      ok
+Table 6    Selected by the listener plays                             script=1,287                          report=1,287                          ok
+Table 6    Selected by the listener skipped (%)                       script=2.1                            report=2.1                            ok
+Table 6    Selected by the listener AUC range                         script=0.46-0.53                      report=0.46-0.53                      ok
+Table 6    After going back plays                                     script=295                            report=295                            ok
+Table 6    After going back skipped (%)                               script=16.3                           report=16.3                           ok
+Table 6    After going back AUC range                                 script=0.50-0.55                      report=0.50-0.55                      ok
+Table 6    Other start reasons plays                                  script=837                            report=837                            ok
+Table 6    Other start reasons skipped (%)                            script=7.8                            report=7.8                            ok
+Table 6    Other start reasons AUC range                              script=0.58-0.68                      report=0.58-0.68                      ok
+Table 6    max difference from project_v2 compare_within_start_reason.csv (v1) script=0                              report=0                              ok
+Text 5.1   start-reason-only AUC, primary test                        script=0.77                           report=0.77                           ok
+Table 7    row order: Random forest - bagging                         script=Random forest - bagging        report=Random forest - bagging        ok
+Table 7    Random forest - bagging difference                         script=+0.004                         report=+0.004                         ok
+Table 7    Random forest - bagging lower                              script=+0.002                         report=+0.002                         ok
+Table 7    Random forest - bagging upper                              script=+0.007                         report=+0.007                         ok
+Table 7    Random forest - bagging Holm p                             script=0.005                          report=0.005                          ok
+Table 7    row order: Random forest - tree                            script=Random forest - tree           report=Random forest - tree           ok
+Table 7    Random forest - tree difference                            script=+0.007                         report=+0.007                         ok
+Table 7    Random forest - tree lower                                 script=+0.004                         report=+0.004                         ok
+Table 7    Random forest - tree upper                                 script=+0.011                         report=+0.011                         ok
+Table 7    Random forest - tree Holm p                                script=0.009                          report=0.009                          ok
+Table 7    row order: Logistic regression - tree                      script=Logistic regression - tree     report=Logistic regression - tree     ok
+Table 7    Logistic regression - tree difference                      script=+0.005                         report=+0.005                         ok
+Table 7    Logistic regression - tree lower                           script=+0.002                         report=+0.002                         ok
+Table 7    Logistic regression - tree upper                           script=+0.009                         report=+0.009                         ok
+Table 7    Logistic regression - tree Holm p                          script=0.024                          report=0.024                          ok
+Table 7    row order: Gradient boosting - tree                        script=Gradient boosting - tree       report=Gradient boosting - tree       ok
+Table 7    Gradient boosting - tree difference                        script=+0.005                         report=+0.005                         ok
+Table 7    Gradient boosting - tree lower                             script=+0.001                         report=+0.001                         ok
+Table 7    Gradient boosting - tree upper                             script=+0.010                         report=+0.010                         ok
+Table 7    Gradient boosting - tree Holm p                            script=0.084                          report=0.084                          ok
+Table 7    row order: Bagging - tree                                  script=Bagging - tree                 report=Bagging - tree                 ok
+Table 7    Bagging - tree difference                                  script=+0.003                         report=+0.003                         ok
+Table 7    Bagging - tree lower                                       script=-0.001                         report=-0.001                         ok
+Table 7    Bagging - tree upper                                       script=+0.006                         report=+0.006                         ok
+Table 7    Bagging - tree Holm p                                      script=0.714                          report=0.714                          ok
+Table 7    row order: Gradient boosting - random forest               script=Gradient boosting - random forest report=Gradient boosting - random forest ok
+Table 7    Gradient boosting - random forest difference               script=-0.002                         report=-0.002                         ok
+Table 7    Gradient boosting - random forest lower                    script=-0.005                         report=-0.005                         ok
+Table 7    Gradient boosting - random forest upper                    script=+0.001                         report=+0.001                         ok
+Table 7    Gradient boosting - random forest Holm p                   script=0.805                          report=0.805                          ok
+Table 7    row order: Gradient boosting - bagging                     script=Gradient boosting - bagging    report=Gradient boosting - bagging    ok
+Table 7    Gradient boosting - bagging difference                     script=+0.002                         report=+0.002                         ok
+Table 7    Gradient boosting - bagging lower                          script=-0.001                         report=-0.001                         ok
+Table 7    Gradient boosting - bagging upper                          script=+0.006                         report=+0.006                         ok
+Table 7    Gradient boosting - bagging Holm p                         script=0.805                          report=0.805                          ok
+Table 7    row order: Random forest - logistic regression             script=Random forest - logistic regression report=Random forest - logistic regression ok
+Table 7    Random forest - logistic regression difference             script=+0.002                         report=+0.002                         ok
+Table 7    Random forest - logistic regression lower                  script=-0.002                         report=-0.002                         ok
+Table 7    Random forest - logistic regression upper                  script=+0.006                         report=+0.006                         ok
+Table 7    Random forest - logistic regression Holm p                 script=0.805                          report=0.805                          ok
+Table 7    row order: Bagging - logistic regression                   script=Bagging - logistic regression  report=Bagging - logistic regression  ok
+Table 7    Bagging - logistic regression difference                   script=-0.002                         report=-0.002                         ok
+Table 7    Bagging - logistic regression lower                        script=-0.007                         report=-0.007                         ok
+Table 7    Bagging - logistic regression upper                        script=+0.002                         report=+0.002                         ok
+Table 7    Bagging - logistic regression Holm p                       script=0.805                          report=0.805                          ok
+Table 7    row order: Gradient boosting - logistic regression         script=Gradient boosting - logistic regression report=Gradient boosting - logistic regression ok
+Table 7    Gradient boosting - logistic regression difference         script=+0.000                         report=+0.000                         ok
+Table 7    Gradient boosting - logistic regression lower              script=-0.005                         report=-0.005                         ok
+Table 7    Gradient boosting - logistic regression upper              script=+0.005                         report=+0.005                         ok
+Table 7    Gradient boosting - logistic regression Holm p             script=0.965                          report=0.965                          ok
+Text 5.3   OOB levels off (bagging, forest)                           script=25, 100                        report=25, 100                        ok
+Text 5.4   monthly AUC range                                          script=0.71-0.89                      report=0.71-0.89                      ok
+Text 5.4   correlation of monthly AUCs                                script=0.95-0.99                      report=0.95-0.99                      ok
+Text 5.4   test months                                                script=21                             report=21                             ok
+Text 5.4   learning curve 3 months                                    script=0.771                          report=0.771                          ok
+Text 5.4   learning curve 6 months                                    script=0.793                          report=0.793                          ok
+Text 5.4   learning curve 12 months                                   script=0.809                          report=0.809                          ok
+Text 5.4   learning curve 24 months                                   script=0.820                          report=0.820                          ok
+Figure 5   model used                                                 script=Gradient boosting              report=Gradient boosting              ok
+Table 8    Logistic regression AUC                                    script=0.869                          report=0.869                          ok
+Table 8    Logistic regression AUC lower                              script=0.857                          report=0.857                          ok
+Table 8    Logistic regression AUC upper                              script=0.880                          report=0.880                          ok
+Table 8    Logistic regression log loss                               script=0.414                          report=0.414                          ok
+Table 8    Logistic regression accuracy (%)                           script=86.6                           report=86.6                           ok
+Table 8    Classification tree AUC                                    script=0.876                          report=0.876                          ok
+Table 8    Classification tree AUC lower                              script=0.865                          report=0.865                          ok
+Table 8    Classification tree AUC upper                              script=0.886                          report=0.886                          ok
+Table 8    Classification tree log loss                               script=0.425                          report=0.425                          ok
+Table 8    Classification tree accuracy (%)                           script=83.7                           report=83.7                           ok
+Table 8    Bagging AUC                                                script=0.874                          report=0.874                          ok
+Table 8    Bagging AUC lower                                          script=0.862                          report=0.862                          ok
+Table 8    Bagging AUC upper                                          script=0.885                          report=0.885                          ok
+Table 8    Bagging log loss                                           script=0.421                          report=0.421                          ok
+Table 8    Bagging accuracy (%)                                       script=85.7                           report=85.7                           ok
+Table 8    Random forest AUC                                          script=0.874                          report=0.874                          ok
+Table 8    Random forest AUC lower                                    script=0.862                          report=0.862                          ok
+Table 8    Random forest AUC upper                                    script=0.885                          report=0.885                          ok
+Table 8    Random forest log loss                                     script=0.418                          report=0.418                          ok
+Table 8    Random forest accuracy (%)                                 script=86.5                           report=86.5                           ok
+Table 8    Gradient boosting AUC                                      script=0.872                          report=0.872                          ok
+Table 8    Gradient boosting AUC lower                                script=0.861                          report=0.861                          ok
+Table 8    Gradient boosting AUC upper                                script=0.882                          report=0.882                          ok
+Table 8    Gradient boosting log loss                                 script=0.429                          report=0.429                          ok
+Table 8    Gradient boosting accuracy (%)                             script=84.3                           report=84.3                           ok
+Table 8    bold AUC / log loss / accuracy                             script=tree/logistic/logistic         report=tree/logistic/logistic         ok
+Table 8    always no skip accuracy (%)                                script=62.8                           report=62.8                           ok
+Table 8    external plays (caption)                                   script=14,408                         report=14,408                         ok
+Table 8    external plays (second_listener/results/run_info.json)     script=14,408                         report=14,408                         ok
+Text 5.5   start-reason-only AUC, second listener                     script=0.875                          report=0.875                          ok
+Text 5.5   start-reason-only log loss, second listener                script=0.400                          report=0.400                          ok
+Text 5.5   mean predicted skip probability (%)                        script=32.9-33.5                      report=32.9-33.5                      ok
+Text 5.5   within-group AUC, two largest groups                       script=0.46-0.51                      report=0.46-0.51                      ok
+Text 5.5   second listener skip rate After a skip (%)                 script=82.0                           report=82.0                           ok
+Text 5.5   second listener skip rate Previous track finished (%)      script=13.2                           report=13.2                           ok
+Text 5.5   second listener skip rate Selected by the listener (%)     script=0.7                            report=0.7                            ok
+Text 5.5   clear pairs after Holm, second listener                    script=random_forest-logistic +0.005 [0.002, 0.008] p=0.020 report=random_forest-logistic +0.005 [0.002, 0.008] p=0.020 ok
+Table 9    Logistic regression without                                script=0.828                          report=0.828                          ok
+Table 9    Logistic regression with                                   script=0.849                          report=0.849                          ok
+Table 9    Logistic regression difference                             script=+0.021                         report=+0.021                         ok
+Table 9    Logistic regression lower                                  script=+0.016                         report=+0.016                         ok
+Table 9    Logistic regression upper                                  script=+0.028                         report=+0.028                         ok
+Table 9    Logistic regression without = Table 5 AUC                  script=0.828                          report=0.828                          ok
+Table 9    Classification tree without                                script=0.823                          report=0.823                          ok
+Table 9    Classification tree with                                   script=0.839                          report=0.839                          ok
+Table 9    Classification tree difference                             script=+0.017                         report=+0.017                         ok
+Table 9    Classification tree lower                                  script=+0.009                         report=+0.009                         ok
+Table 9    Classification tree upper                                  script=+0.025                         report=+0.025                         ok
+Table 9    Classification tree without = Table 5 AUC                  script=0.823                          report=0.823                          ok
+Table 9    Bagging without                                            script=0.825                          report=0.825                          ok
+Table 9    Bagging with                                               script=0.849                          report=0.849                          ok
+Table 9    Bagging difference                                         script=+0.023                         report=+0.023                         ok
+Table 9    Bagging lower                                              script=+0.017                         report=+0.017                         ok
+Table 9    Bagging upper                                              script=+0.031                         report=+0.031                         ok
+Table 9    Bagging without = Table 5 AUC                              script=0.825                          report=0.825                          ok
+Table 9    Random forest without                                      script=0.830                          report=0.830                          ok
+Table 9    Random forest with                                         script=0.850                          report=0.850                          ok
+Table 9    Random forest difference                                   script=+0.020                         report=+0.020                         ok
+Table 9    Random forest lower                                        script=+0.014                         report=+0.014                         ok
+Table 9    Random forest upper                                        script=+0.028                         report=+0.028                         ok
+Table 9    Random forest without = Table 5 AUC                        script=0.830                          report=0.830                          ok
+Table 9    Gradient boosting without                                  script=0.828                          report=0.828                          ok
+Table 9    Gradient boosting with                                     script=0.851                          report=0.851                          ok
+Table 9    Gradient boosting difference                               script=+0.023                         report=+0.023                         ok
+Table 9    Gradient boosting lower                                    script=+0.016                         report=+0.016                         ok
+Table 9    Gradient boosting upper                                    script=+0.030                         report=+0.030                         ok
+Table 9    Gradient boosting without = Table 5 AUC                    script=0.828                          report=0.828                          ok
