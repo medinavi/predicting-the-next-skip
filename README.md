@@ -66,7 +66,7 @@ The extension and the second listener have their own steps in `project_v2/README
 ## What is not in the written report
 
 - **Sensitivity of the shrinkage weight A.** The skip-history rates are pulled toward the training skip rate with a weight of A = 5 plays. Refitting the extended models with A = 1 and A = 20 changed validation AUC by at most 0.006, and every model stayed well above its version without skip history (`project_v2/code/sensitivity_A.py`, results in `project_v2/sensitivity/`).
-- **Calibration on the second listener.** The models ranked the second listener's plays well but underestimated her skip rate, mostly among the riskiest plays. The calibration chart on the summary page is built by `docs/build_showcase_data.py`.
+- **Calibration by risk group.** The report gives the overall levels (Sections 5.1 and 5.5): the models slightly overestimated the primary listener's skip rate and underestimated the second listener's (32.9–33.5% predicted against 37.2% observed). The summary page adds a chart of ten equal-size risk groups, which shows that the underestimation sits mostly among the riskiest plays. It is built by `docs/build_showcase_data.py`.
 
 ## Authors and license
 
